@@ -1,0 +1,79 @@
+    // ======== ROOM: the boss's office (grey-blue walls, a big desk, a leather chair, a city window, a door) ========
+    {
+      const G = this.sets.room, b = new Batch();
+      const { X0, X1, Z0, Z1, H } = ROOM;
+      const owall = lam("oWall", () => ({ map: wallTex("oWallT", "#dfe3ea", "#5f6f8f", H) }));
+      const carpet = lam("oCarpet", () => ({ map: ctex("oCarpetT", 256, 256, (g, r) => { g.fillStyle = "#6f7a92"; g.fillRect(0, 0, 256, 256); for (let k = 0; k < 900; k++) { g.fillStyle = `rgba(${r() < 0.5 ? "40,50,70" : "200,210,230"},0.12)`; g.fillRect(r() * 256, r() * 256, 3, 3); } }) }));
+      room(b, 0, 0, X0, X1, Z0, Z1, H, carpet, owall, ceilM);
+      // the window: a sunny city skyline
+      {
+        const W = WINDOW;
+        const city = ctex("oCity", 512, 420, (g, r) => {
+          const gr = g.createLinearGradient(0, 0, 0, 420); gr.addColorStop(0, "#7fb4e8"); gr.addColorStop(1, "#d4e6f6"); g.fillStyle = gr; g.fillRect(0, 0, 512, 420);
+          g.fillStyle = "#ffffff"; for (const [x, y, w] of [[90, 70, 70], [330, 50, 90]]) { g.beginPath(); g.ellipse(x, y, w, 18, 0, 0, 7); g.fill(); }
+          for (let k = 0; k < 11; k++) { const x = k * 48 - 10 + 10 * r(), h = 120 + 200 * r(), w = 40 + 18 * r(); g.fillStyle = ["#8a9ab8", "#a8b4c8", "#7a8aa8", "#b4bccc"][k % 4]; g.fillRect(x, 420 - h, w, h); g.fillStyle = "rgba(255,255,230,0.55)"; for (let y = 420 - h + 10; y < 410; y += 18) for (let xx = x + 6; xx < x + w - 8; xx += 12) g.fillRect(xx, y, 6, 9); }
+        });
+        const wm = plane(G, unlit(city, new THREE.Color(1.08, 1.08, 1.08)), W.w, W.h, W.x, W.y, Z0 + 0.015); wm.layers.set(NOINK);
+        box(b, M.white, W.x - W.w / 2 - 0.07, W.y - W.h / 2 - 0.07, Z0, W.x + W.w / 2 + 0.07, W.y - W.h / 2, Z0 + 0.06);
+        box(b, M.white, W.x - W.w / 2 - 0.07, W.y + W.h / 2, Z0, W.x + W.w / 2 + 0.07, W.y + W.h / 2 + 0.07, Z0 + 0.06);
+        for (const sx of [-1, 0, 1]) box(b, M.white, W.x + sx * W.w / 2 - 0.035, W.y - W.h / 2, Z0, W.x + sx * W.w / 2 + 0.035, W.y + W.h / 2, Z0 + 0.06);
+        box(b, M.white, W.x - W.w / 2 - 0.12, W.y - W.h / 2 - 0.1, Z0, W.x + W.w / 2 + 0.12, W.y - W.h / 2 - 0.06, Z0 + 0.16);
+      }
+      // the door, right on the back wall, with a "PERSONNEL" plaque
+      {
+        const dx = DOOR.x;
+        box(b, M.oak, dx - DOOR.w / 2 - 0.07, 0, Z0, dx + DOOR.w / 2 + 0.07, DOOR.h + 0.07, Z0 + 0.05);
+        box(b, lam("oDoor", () => ({ map: beamHD(), color: "#b8885a" })), dx - DOOR.w / 2, 0, Z0 + 0.05, dx + DOOR.w / 2, DOOR.h, Z0 + 0.075);
+        box(b, lam("oBrass", () => ({ color: "#d9b04a" })), dx - DOOR.w / 2 + 0.08, 1.0, Z0 + 0.075, dx - DOOR.w / 2 + 0.16, 1.06, Z0 + 0.12);
+        plane(G, unlit(ctex("oExit", 256, 96, (g) => { g.fillStyle = "#3f8a5a"; g.fillRect(0, 0, 256, 96); g.fillStyle = "#ffffff"; g.font = "bold 58px Arial Black, Arial"; g.textAlign = "center"; g.fillText("EXIT", 128, 70); }), new THREE.Color(1.3, 1.3, 1.3)), 0.42, 0.16, dx, DOOR.h + 0.22, Z0 + 0.012).layers.set(NOINK);
+      }
+      // the boss's desk: dark wood, a modesty panel toward the candidate, a nameplate, monitor, mug, papers, pens
+      {
+        const D = DESK, top = lam("oTop", () => ({ map: beamHD(), color: "#7a4e32" }));
+        box(b, top, D.x0, D.y - 0.06, D.z0, D.x1, D.y, D.z1);
+        box(b, lam("oPanel", () => ({ map: beamHD(), color: "#5e3a26" })), D.x0 + 0.02, 0.08, D.z1 - 0.05, D.x1 - 0.02, D.y - 0.06, D.z1 - 0.02);
+        for (const lx of [D.x0 + 0.05, D.x1 - 0.05]) box(b, M.oak, lx - 0.04, 0, D.z0 + 0.03, lx + 0.04, D.y - 0.06, D.z1 - 0.03);
+        // nameplate facing the candidate
+        const np = ctex("oName", 256, 64, (g) => { g.fillStyle = "#2a2a30"; g.fillRect(0, 0, 256, 64); g.strokeStyle = "#d9b04a"; g.lineWidth = 5; g.strokeRect(4, 4, 248, 56); g.fillStyle = "#e8c45a"; g.font = "bold 36px Georgia, serif"; g.textAlign = "center"; g.fillText("THE BOSS", 128, 45); });
+        box(b, lam("oNameBase", () => ({ color: "#2a2a30" })), -0.22, D.y, D.z1 - 0.16, 0.22, D.y + 0.015, D.z1 - 0.08);
+        const npm = plane(G, unlit(np, new THREE.Color(1, 1, 1)), 0.4, 0.1, 0, D.y + 0.06, D.z1 - 0.1); npm.rotation.x = -0.25; npm.layers.set(NOINK);
+        // monitor (we see its back from the candidate's side)
+        box(b, M.black, 0.35, D.y + 0.2, D.z0 + 0.2, 0.85, D.y + 0.52, D.z0 + 0.24);
+        box(b, M.black, 0.58, D.y, D.z0 + 0.22, 0.62, D.y + 0.2, D.z0 + 0.26);
+        box(b, M.black, 0.5, D.y, D.z0 + 0.16, 0.7, D.y + 0.015, D.z0 + 0.32);
+        // a mug, a paper stack, a pen cup
+        b.add(cyl(0.045, 0.045, V(-0.62, D.y, D.z0 + 0.35), V(-0.62, D.y + 0.11, D.z0 + 0.35), 14), lam("oMug", () => ({ color: "#2f6fb5" })));
+        box(b, M.white, -0.5, D.y, D.z1 - 0.42, -0.2, D.y + 0.06, D.z1 - 0.2);
+        b.add(cyl(0.035, 0.035, V(0.3, D.y, D.z1 - 0.25), V(0.3, D.y + 0.1, D.z1 - 0.25), 12), M.iron);
+        for (const [dx, col] of [[-0.01, "#d8303a"], [0.012, "#2f5f9a"]] as [number, string][]) b.add(cyl(0.006, 0.006, V(0.3 + dx, D.y + 0.08, D.z1 - 0.25), V(0.3 + dx * 3, D.y + 0.18, D.z1 - 0.25 + dx), 6), lam("oPen" + col, () => ({ color: col })));
+      }
+      // the boss's big leather chair (behind him) and the candidate's small chair (behind him)
+      {
+        const leather = lam("oLeather", () => ({ color: "#2e2a30" })), [bx, , bz] = BOSS_P;
+        box(b, leather, bx - 0.32, 0.42, bz - 0.28, bx + 0.32, 0.52, bz + 0.25);
+        box(b, leather, bx - 0.34, 0.5, bz - 0.36, bx + 0.34, 1.65, bz - 0.22);
+        b.add(cyl(0.03, 0.03, V(bx, 0.05, bz), V(bx, 0.42, bz), 8), M.iron);
+        box(b, M.iron, bx - 0.3, 0.02, bz - 0.03, bx + 0.3, 0.06, bz + 0.03); box(b, M.iron, bx - 0.03, 0.02, bz - 0.3, bx + 0.03, 0.06, bz + 0.3);
+        chair(G, b, GUY_P[0], GUY_P[2] + 0.05, Math.PI, lam("oGuyChair", () => ({ color: "#8a8f9a" })));
+      }
+      // a filing cabinet and a tall plant in the left back corner, a bookshelf on the right wall
+      box(b, lam("oCab", () => ({ color: "#9aa2b0" })), X0 + 0.05, 0, Z0 + 0.05, X0 + 0.55, 1.3, Z0 + 0.65);
+      for (let k = 0; k < 3; k++) box(b, M.iron, X0 + 0.2, 0.3 + k * 0.4, Z0 + 0.65, X0 + 0.4, 0.33 + k * 0.4, Z0 + 0.68);
+      b.add(cyl(0.18, 0.14, V(-2.5, 0, -2.9), V(-2.5, 0.4, -2.9), 14), lam("oPot", () => ({ color: "#c8703a" })));
+      for (let k = 0; k < 7; k++) b.add(new THREE.SphereGeometry(0.22, 10, 8), lam("oLeaf", () => ({ color: "#4f8f4a" })), new THREE.Matrix4().compose(V(-2.5 + 0.15 * Math.sin(k * 2.1), 0.65 + k * 0.13, -2.9 + 0.12 * Math.cos(k * 2.1)), new THREE.Quaternion(), V(1, 1.3, 1)));
+      shelf(b, X1 - 0.42, X1 - 0.02, -2.0, [0.5, 1.0, 1.5], 4);
+      // a motivational poster behind the candidate: "INTEGRITY" over a mountain
+      frame(G, 0.2, 1.75, Z1 - 0.012, 0.9, 1.1, Math.PI, "oPoster", () => ctex("oPosterT", 300, 370, (g) => {
+        g.fillStyle = "#1e2a44"; g.fillRect(0, 0, 300, 370); const gr = g.createLinearGradient(0, 20, 0, 260); gr.addColorStop(0, "#ffb26b"); gr.addColorStop(1, "#7a5aa8"); g.fillStyle = gr; g.fillRect(20, 20, 260, 240);
+        g.fillStyle = "#2e3a5a"; g.beginPath(); g.moveTo(20, 260); g.lineTo(130, 90); g.lineTo(190, 170); g.lineTo(230, 130); g.lineTo(280, 260); g.fill();
+        g.fillStyle = "#f4f1ea"; g.beginPath(); g.moveTo(130, 90); g.lineTo(108, 124); g.lineTo(152, 124); g.fill();
+        g.fillStyle = "#f4f1ea"; g.font = "bold 40px Georgia, serif"; g.textAlign = "center"; g.fillText("INTEGRITY", 150, 315);
+        g.font = "16px Georgia, serif"; g.fillText("Always tell the truth.", 150, 345);
+      }));
+      // a frame of the boss with a trophy on the side wall
+      frame(G, X0 + 0.012, 1.8, -1.6, 0.6, 0.75, Math.PI / 2, "oDiploma", diploma);
+      for (const z of [-1.4, 1.6]) tubeLight(G, 0, H, z);
+      b.build(G, false);
+    }
+  }
+

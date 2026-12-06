@@ -1,0 +1,122 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1440
+PlayResY: 2560
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Word,Arial Black,104,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,1,0,1,11,5,5,60,60,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.47,0:00:02.00,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}In 1853,
+Dialogue: 0,0:00:02.02,0:00:02.25,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}hunters
+Dialogue: 0,0:00:02.27,0:00:02.86,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}found fresh
+Dialogue: 0,0:00:02.88,0:00:03.87,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}footprints
+Dialogue: 0,0:00:03.89,0:00:04.33,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}on an island
+Dialogue: 0,0:00:04.35,0:00:04.42,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}where
+Dialogue: 0,0:00:04.44,0:00:05.44,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}nobody had lived
+Dialogue: 0,0:00:05.46,0:00:06.11,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}for eighteen
+Dialogue: 0,0:00:06.13,0:00:07.07,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}years.
+Dialogue: 0,0:00:07.19,0:00:08.42,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}San Nicolas Island,
+Dialogue: 0,0:00:08.44,0:00:09.06,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}sixty miles
+Dialogue: 0,0:00:09.08,0:00:10.12,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}off California.
+Dialogue: 0,0:00:10.14,0:00:10.45,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}Wind,
+Dialogue: 0,0:00:10.47,0:00:11.28,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}seals...
+Dialogue: 0,0:00:11.30,0:00:11.63,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}and nothing
+Dialogue: 0,0:00:11.65,0:00:12.55,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}else.
+Dialogue: 0,0:00:12.57,0:00:14.00,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}In 1835,
+Dialogue: 0,0:00:14.02,0:00:14.30,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}a ship
+Dialogue: 0,0:00:14.32,0:00:14.80,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}came to take
+Dialogue: 0,0:00:14.82,0:00:15.36,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}the last
+Dialogue: 0,0:00:15.38,0:00:15.75,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}islanders
+Dialogue: 0,0:00:15.77,0:00:16.44,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}away.
+Dialogue: 0,0:00:16.46,0:00:16.78,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}A storm
+Dialogue: 0,0:00:16.80,0:00:17.24,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}hit.
+Dialogue: 0,0:00:17.26,0:00:17.49,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}The ship
+Dialogue: 0,0:00:17.51,0:00:18.61,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}left in a hurry.
+Dialogue: 0,0:00:18.63,0:00:18.96,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}One woman
+Dialogue: 0,0:00:18.98,0:00:19.92,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}wasn't on it.
+Dialogue: 0,0:00:19.94,0:00:20.71,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}Some say...
+Dialogue: 0,0:00:20.73,0:00:21.14,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}she ran
+Dialogue: 0,0:00:21.16,0:00:21.44,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}back
+Dialogue: 0,0:00:21.46,0:00:22.57,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}for her child.
+Dialogue: 0,0:00:22.77,0:00:23.00,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}The ship
+Dialogue: 0,0:00:23.02,0:00:23.40,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}never came
+Dialogue: 0,0:00:23.42,0:00:24.12,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}back.
+Dialogue: 0,0:00:24.14,0:00:24.52,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}So she built
+Dialogue: 0,0:00:24.54,0:00:24.87,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}a hut
+Dialogue: 0,0:00:24.89,0:00:26.00,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}from whale bones.
+Dialogue: 0,0:00:26.02,0:00:26.40,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}She hunted
+Dialogue: 0,0:00:26.42,0:00:27.18,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}seals.
+Dialogue: 0,0:00:27.20,0:00:27.49,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}She sewed
+Dialogue: 0,0:00:27.51,0:00:28.00,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}a dress
+Dialogue: 0,0:00:28.02,0:00:28.65,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}from shimmering
+Dialogue: 0,0:00:28.67,0:00:29.00,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}green
+Dialogue: 0,0:00:29.02,0:00:30.00,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}feathers.
+Dialogue: 0,0:00:30.02,0:00:30.98,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}And every day...
+Dialogue: 0,0:00:31.00,0:00:31.44,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}she watched
+Dialogue: 0,0:00:31.46,0:00:32.26,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}the sea.
+Dialogue: 0,0:00:32.28,0:00:32.99,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}One year.
+Dialogue: 0,0:00:33.01,0:00:33.64,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}Five.
+Dialogue: 0,0:00:33.66,0:00:34.26,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}Ten.
+Dialogue: 0,0:00:34.28,0:00:35.22,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}Eighteen.
+Dialogue: 0,0:00:35.37,0:00:35.92,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}Then hunters
+Dialogue: 0,0:00:35.94,0:00:36.65,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}landed,
+Dialogue: 0,0:00:36.67,0:00:37.00,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}and found
+Dialogue: 0,0:00:37.02,0:00:38.03,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}her by her fire,
+Dialogue: 0,0:00:38.05,0:00:39.24,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}skinning a seal.
+Dialogue: 0,0:00:39.26,0:00:39.53,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}She looked
+Dialogue: 0,0:00:39.55,0:00:40.12,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}up...
+Dialogue: 0,0:00:40.14,0:00:41.13,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}and smiled.
+Dialogue: 0,0:00:41.15,0:00:41.63,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}Then she offered
+Dialogue: 0,0:00:41.65,0:00:42.54,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}them dinner.
+Dialogue: 0,0:00:42.74,0:00:43.55,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}Luckily,
+Dialogue: 0,0:00:43.57,0:00:44.09,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}she was finally
+Dialogue: 0,0:00:44.11,0:00:44.99,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}rescued.
+Dialogue: 0,0:00:45.01,0:00:45.99,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}Unluckily,
+Dialogue: 0,0:00:46.01,0:00:46.69,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}nobody on Earth
+Dialogue: 0,0:00:46.71,0:00:47.23,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}could understand
+Dialogue: 0,0:00:47.25,0:00:47.53,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}a word
+Dialogue: 0,0:00:47.55,0:00:48.54,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}she said.
+Dialogue: 0,0:00:48.74,0:00:49.03,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}Her people
+Dialogue: 0,0:00:49.05,0:00:49.68,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}had all
+Dialogue: 0,0:00:49.70,0:00:50.52,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}died out.
+Dialogue: 0,0:00:50.54,0:00:50.91,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}Her whole
+Dialogue: 0,0:00:50.93,0:00:51.52,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}language
+Dialogue: 0,0:00:51.54,0:00:51.94,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}lived
+Dialogue: 0,0:00:51.96,0:00:52.76,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}in one head.
+Dialogue: 0,0:00:52.78,0:00:53.75,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}Hers.
+Dialogue: 0,0:00:53.77,0:00:54.07,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}Like coming
+Dialogue: 0,0:00:54.09,0:00:54.34,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}home
+Dialogue: 0,0:00:54.36,0:00:54.80,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}from a long
+Dialogue: 0,0:00:54.82,0:00:55.31,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}trip...
+Dialogue: 0,0:00:55.33,0:00:55.75,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}and your family
+Dialogue: 0,0:00:55.77,0:00:56.34,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}group chat
+Dialogue: 0,0:00:56.36,0:00:57.37,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}has been deleted.
+Dialogue: 0,0:00:57.39,0:00:58.30,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}Forever.
+Dialogue: 0,0:00:58.48,0:00:59.06,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}She was amazed
+Dialogue: 0,0:00:59.08,0:01:00.00,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}by horses.
+Dialogue: 0,0:01:00.02,0:01:01.02,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}She danced.
+Dialogue: 0,0:01:01.04,0:01:01.39,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}She sang
+Dialogue: 0,0:01:01.41,0:01:02.04,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}the one song
+Dialogue: 0,0:01:02.06,0:01:02.95,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}she had left.
+Dialogue: 0,0:01:02.97,0:01:03.29,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}The town
+Dialogue: 0,0:01:03.31,0:01:03.50,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}named
+Dialogue: 0,0:01:03.52,0:01:04.85,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}her Juana Maria.
+Dialogue: 0,0:01:05.09,0:01:05.93,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}She survived
+Dialogue: 0,0:01:05.95,0:01:06.30,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}eighteen
+Dialogue: 0,0:01:06.32,0:01:07.12,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}years alone
+Dialogue: 0,0:01:07.14,0:01:08.21,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}on that island...
+Dialogue: 0,0:01:08.23,0:01:08.53,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}but only
+Dialogue: 0,0:01:08.55,0:01:09.46,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}seven weeks
+Dialogue: 0,0:01:09.48,0:01:09.72,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}after
+Dialogue: 0,0:01:09.74,0:01:11.00,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}she was saved.
+Dialogue: 0,0:01:11.30,0:01:11.70,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}Her story
+Dialogue: 0,0:01:11.72,0:01:12.48,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}became a book
+Dialogue: 0,0:01:12.50,0:01:12.97,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}you probably
+Dialogue: 0,0:01:12.99,0:01:13.88,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}read at school.
+Dialogue: 0,0:01:13.90,0:01:14.32,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}Island of
+Dialogue: 0,0:01:14.34,0:01:15.88,Word,,0,0,0,,{\pos(720,1996)\fscx80\fscy80\t(0,90,\fscx105\fscy105)\t(90,150,\fscx100\fscy100)}the Blue Dolphins.

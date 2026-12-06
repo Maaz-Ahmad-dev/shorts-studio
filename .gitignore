@@ -1,0 +1,9 @@
+node_modules/
+out/
+rtmp/
+fonts/
+*.part.mp4
+__pycache__/
+# local-only Windows render scripts (they hold this computer's paths)
+scripts/*_render_chunks.sh
+scripts/*_finish.sh
