@@ -1,0 +1,206 @@
+// From 2026-12-09 She Survived the Titanic (world.ts). Needs from story.ts: LINER, rp(), Kind, ShipParts; fleetAt() poses ships per frame.
+  // ======================= THE CABIN =======================
+  private buildCabin() {
+    const G = this.sets.cabin, b = new Batch(), sh = new Batch();
+    const { X0, X1, Z0, Z1, H } = ROOM, o = rp(0, 0);
+    const X = (x: number) => o[0] + x;
+    const wallM = lam("cWall", () => ({ map: ctex("cWallT", 512, 512, (g, r) => {
+      g.fillStyle = "#f1e6cc"; g.fillRect(0, 0, 512, 512);
+      for (let k = 0; k < 120; k++) { g.fillStyle = `rgba(150,120,80,${0.03 * r()})`; g.fillRect(r() * 512, r() * 512, 30 + 60 * r(), 6 + 10 * r()); }
+      // mahogany panelling on the lower 40 %, with panel frames
+      g.fillStyle = "#7a4426"; g.fillRect(0, 300, 512, 212);
+      g.strokeStyle = "#5a2e18"; g.lineWidth = 8; for (let x = 16; x < 512; x += 128) g.strokeRect(x, 330, 100, 150);
+      g.fillStyle = "#c9a060"; g.fillRect(0, 292, 512, 12);
+    }) }));
+    const floorM = lam("cFloor", () => ({ map: ctex("cCarpet", 512, 512, (g, r) => {
+      g.fillStyle = "#9a3434"; g.fillRect(0, 0, 512, 512);
+      g.strokeStyle = "rgba(240,200,120,0.35)"; g.lineWidth = 6; for (let x = 0; x < 512; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 64, 64); g.stroke(); }
+      for (let k = 0; k < 400; k++) { g.fillStyle = `rgba(60,10,10,${0.08 * r()})`; g.fillRect(r() * 512, r() * 512, 4, 4); }
+    }) }));
+    const ceilM = lam("cCeil", () => ({ color: "#f6efe0" }));
+    const wood = lam("cWood", () => ({ map: beamHD(), color: "#8a4e2c" }));
+    const brass = lam("cBrass", () => ({ color: "#d8a84a" }));
+    box(sh, floorM, X(X0), -0.1, Z0, X(X1), 0, Z1, 1);
+    box(sh, ceilM, X(X0), H, Z0, X(X1), H + 0.1, Z1);
+    const wall = (x0: number, z0: number, x1: number, z1: number) => {
+      const w = Math.hypot(x1 - x0, z1 - z0), g = new THREE.PlaneGeometry(w, H);
+      const uv = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * w / 2.2);
+      const m = new THREE.Mesh(g, wallM); m.position.set((x0 + x1) / 2, H / 2, (z0 + z1) / 2); m.lookAt((x0 + x1) / 2 + (z1 - z0), H / 2, (z0 + z1) / 2 - (x1 - x0));
+      m.receiveShadow = true; G.add(m);
+    };
+    wall(X(X1), Z0, X(X0), Z0); wall(X(X0), Z1, X(X1), Z1); wall(X(X0), Z0, X(X0), Z1); wall(X(X1), Z1, X(X1), Z0);
+    // the porthole: brass ring, blue sea-and-sky glass
+    const [px, py, pz] = PORT;
+    b.add(new THREE.TorusGeometry(0.27, 0.05, 10, 32), brass, T(px, py, pz + 0.04));
+    const glass = new THREE.Mesh(new THREE.CircleGeometry(0.26, 32), new THREE.MeshBasicMaterial({ map: ctex("cPortGlass", 256, 256, (g) => {
+      const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "#9fd0f4"); gr.addColorStop(0.55, "#dcefff"); gr.addColorStop(0.56, "#2a8ab8"); gr.addColorStop(1, "#1a5a8a");
+      g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    }), color: new THREE.Color(1.1, 1.1, 1.1), fog: false }));
+    glass.position.set(px, py, pz + 0.02); glass.layers.set(NOINK); G.add(glass);
+    // two-tier bunk along the left wall with red blankets and white pillows
+    const red = lam("cBlanket", () => ({ color: "#b03a3a" })), white = lam("cPillow", () => ({ color: "#f6f3ea" }));
+    for (const y of [0.35, 1.3]) {
+      box(b, wood, X(X0), y - 0.08, Z0, X(X0) + 0.95, y, Z0 + 2.0, 1);
+      box(b, red, X(X0) + 0.02, y, Z0 + 0.4, X(X0) + 0.9, y + 0.16, Z0 + 1.98);
+      box(b, white, X(X0) + 0.1, y, Z0 + 0.04, X(X0) + 0.8, y + 0.2, Z0 + 0.38);
+      box(b, wood, X(X0) + 0.9, y - 0.08, Z0, X(X0) + 0.95, y + 0.22, Z0 + 2.0);
+    }
+    for (const z of [Z0 + 0.02, Z0 + 1.98]) box(b, wood, X(X0) + 0.9, 0, z - 0.03, X(X0) + 0.96, 1.75, z + 0.03);
+    // the washstand: a cabinet with a marble top, a basin, a mirror above, a glass for the toothbrush
+    const [wx, , wz] = WASH;
+    box(b, wood, wx - 0.4, 0, wz - 0.3, wx + 0.45, 0.82, wz + 0.3, 1);
+    box(b, lam("cMarble", () => ({ color: "#eeeae2" })), wx - 0.44, 0.82, wz - 0.34, wx + 0.45, 0.87, wz + 0.34);
+    b.add(new THREE.CylinderGeometry(0.2, 0.12, 0.1, 20), white, T(wx, 0.92, wz));
+    box(b, wood, X(X1) - 0.04, 1.05, wz - 0.32, X(X1), 1.75, wz + 0.32);
+    const mirror = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.62), new THREE.MeshBasicMaterial({ color: new THREE.Color("#b8cad6"), fog: false }));
+    mirror.position.set(X(X1) - 0.05, 1.4, wz); mirror.rotation.y = -Math.PI / 2; mirror.layers.set(NOINK); G.add(mirror);
+    b.add(new THREE.CylinderGeometry(0.035, 0.03, 0.1, 12), lam("cCup", () => ({ color: "#cfe6ee" })), T(wx + 0.25, 0.92, wz - 0.15));
+    // a steamer trunk and a hat hook
+    box(b, lam("cTrunk", () => ({ color: "#5a6a8a" })), X(X0) + 1.15, 0, Z1 - 0.9, X(X0) + 1.95, 0.45, Z1 - 0.35);
+    box(b, brass, X(X0) + 1.15, 0.2, Z1 - 0.92, X(X0) + 1.95, 0.25, Z1 - 0.88);
+    b.build(G); sh.build(G, false);
+  }
+
+  // ======================= THE LINERS =======================
+  /** an Olympic-class liner (~240 m, bow +x): black or white hull, white upper decks, four buff funnels, lifeboats on the boat deck */
+  private buildLiner(kind: Kind): ShipParts {
+    const S = new THREE.Group(), b = new Batch(), fine = new Batch();
+    const { L, DY, RAIL } = LINER, hl = L / 2;
+    const brit = kind === "britannic";
+    const hullCol = brit ? "#f2f0e8" : "#24252c";
+    const hullM = lam(`hull_${kind}`, () => ({ color: hullCol })), redM = lam("antifoul", () => ({ color: "#a8382e" }));
+    const whiteM = lam("supWhite", () => ({ color: "#f4f1e8" })), buff = lam("funnelBuff", () => ({ color: "#e0a24a" })), black = lam("funnelTop", () => ({ color: "#1e1e22" }));
+    const deckM = lam("boatDeck", () => { const t = beamHD(); return { map: t, color: "#d8b88a" }; });
+    const shape = (w: number) => {
+      const s = new THREE.Shape();
+      s.moveTo(-hl, -w * 0.94); s.lineTo(hl - 40, -w); s.quadraticCurveTo(hl - 8, -w * 0.9, hl, 0); s.quadraticCurveTo(hl - 8, w * 0.9, hl - 40, w);
+      s.lineTo(-hl, w * 0.94); s.quadraticCurveTo(-hl - 9, w * 0.55, -hl - 9, 0); s.quadraticCurveTo(-hl - 9, -w * 0.55, -hl, -w * 0.94);
+      return s;
+    };
+    const ext = (w: number, y0: number, y1: number, k = 1) => {
+      const g = new THREE.ExtrudeGeometry(shape(w), { depth: y1 - y0, bevelEnabled: false, curveSegments: 14 });
+      g.rotateX(Math.PI / 2); g.translate(0, y1, 0);
+      if (k !== 1) { const p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) if (p.getY(i) < y0 + 0.01) { p.setZ(i, p.getZ(i) * k); } g.computeVertexNormals(); }
+      return g;
+    };
+    const HW = 14;
+    { // under water: red, cut away under the stern so the propellers sit in the open below the counter
+      const s2 = new THREE.Shape(), w = HW * 0.97, x0 = -hl + 14;
+      s2.moveTo(x0, -w * 0.8); s2.lineTo(hl - 40, -w); s2.quadraticCurveTo(hl - 8, -w * 0.9, hl, 0); s2.quadraticCurveTo(hl - 8, w * 0.9, hl - 40, w); s2.lineTo(x0, w * 0.8); s2.quadraticCurveTo(x0 - 6, 0, x0, -w * 0.8);
+      const g = new THREE.ExtrudeGeometry(s2, { depth: 9.2, bevelEnabled: false, curveSegments: 14 }); g.rotateX(Math.PI / 2); g.translate(0, 0.2, 0);
+      const p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) if (p.getY(i) < -8.9) p.setZ(i, p.getZ(i) * 0.75); g.computeVertexNormals();
+      b.add(g, redM);
+    }
+    b.add(ext(HW, 0.2, DY - 8), hullM);                    // the hull
+    if (brit) b.add(ext(HW + 0.06, 6.0, 7.6), lam("britGreen", () => ({ color: "#3e8a52" })));
+    else b.add(ext(HW + 0.05, DY - 8.6, DY - 8.2), lam("goldLine", () => ({ color: "#e2b24a" })));
+    // white upper decks (two tiers) + the boat deck floor + a bridge house
+    box(b, whiteM, -hl + 18, DY - 8, -RAIL, hl - 30, DY, RAIL);
+    box(fine, deckM, -hl + 18, DY - 0.02, -RAIL, hl - 30, DY + 0.03, RAIL, 1);
+    box(b, whiteM, -hl + 40, DY, -LINER.PROM, hl - 45, DY + 3, LINER.PROM);
+    box(b, whiteM, hl - 45, DY, -9, hl - 36, DY + 4.2, 9);
+    box(b, lam("bridgeWin", () => ({ color: "#2a3a4a" })), hl - 36.05, DY + 2.4, -8, hl - 35.95, DY + 3.6, 8);
+    // forecastle / poop deck tops on the hull
+    box(fine, deckM, hl - 30, DY - 8.02, -12, hl - 6, DY - 7.97, 12, 1);
+    // funnels (raked aft), black tops
+    for (const x of [62, 26, -10, -46]) {
+      const tilt = new THREE.Matrix4().compose(V(x, DY + 3 + 10, 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0.09)), V(1, 1, 0.78));
+      b.add(new THREE.CylinderGeometry(3.4, 3.6, 20, 28), buff, tilt);
+      const top = new THREE.Matrix4().compose(V(x - 0.8, DY + 3 + 18.6, 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0.09)), V(1, 1, 0.78));
+      b.add(new THREE.CylinderGeometry(3.42, 3.42, 3.6, 28), black, top);
+    }
+    // masts and the aerial wire
+    const mastM = lam("mast", () => ({ map: beamHD(), color: "#c9a27a" }));
+    b.add(cyl(0.45, 0.25, V(hl - 22, DY - 8, 0), V(hl - 24, DY + 34, 0), 8), mastM);
+    b.add(cyl(0.45, 0.25, V(-hl + 12, DY - 8, 0), V(-hl + 10, DY + 30, 0), 8), mastM);
+    fine.add(cyl(0.08, 0.08, V(hl - 24, DY + 33, 0), V(-hl + 10, DY + 29, 0), 4), black);
+    // railing round the boat deck: posts + a top rail
+    const railM = lam("rail", () => ({ color: "#f4f1e8" }));
+    for (const z of [-RAIL + 0.1, RAIL - 0.1]) {
+      for (let x = -hl + 19; x < hl - 30; x += 1.6) box(fine, railM, x - 0.03, DY, z - 0.03, x + 0.03, DY + 1.05, z + 0.03);
+      fine.add(cyl(0.035, 0.035, V(-hl + 18, DY + 1.05, z), V(hl - 30, DY + 1.05, z), 6), railM);
+      fine.add(cyl(0.02, 0.02, V(-hl + 18, DY + 0.55, z), V(hl - 30, DY + 0.55, z), 4), railM);
+    }
+    // lifeboats on chocks along both sides, with davit arms
+    const boatG = this.lifeboatGeo(), boatW = lam("lbWhite", () => ({ color: "#f6f3ea" })), boatIn = lam("lbIn", () => ({ map: beamHD(), color: "#c9a27a" }));
+    const davit = lam("davit", () => ({ color: "#e8e4da" }));
+    for (const s of [-1, 1]) for (const x of [-62, -50, -38, DECKBOAT, 53, 65]) {
+      const m = new THREE.Matrix4().compose(V(x, DY + 0.55, s * (RAIL - 1.35)), new THREE.Quaternion(), V(1.9, 1.9, 1.9));
+      for (const [g, mat] of boatG) b.add(g, mat === "w" ? boatW : boatIn, m);
+      for (const dx of [-3.6, 3.6]) {
+        fine.add(cyl(0.12, 0.1, V(x + dx, DY, s * (RAIL - 2.6)), V(x + dx, DY + 3.0, s * (RAIL - 2.2)), 6), davit);
+        fine.add(cyl(0.1, 0.08, V(x + dx, DY + 3.0, s * (RAIL - 2.2)), V(x + dx, DY + 2.8, s * (RAIL - 1.0)), 6), davit);
+      }
+    }
+    // the Britannic's red crosses (two per side) and the green band is above
+    if (brit) {
+      const cm = lam("redCrossM", () => ({ map: crossTex() }));
+      for (const s of [-1, 1]) for (const x of [-60, 20]) {
+        const p = new THREE.Mesh(new THREE.PlaneGeometry(7, 7), cm); p.position.set(x, 11, s * (HW + 0.12)); p.rotation.y = s > 0 ? 0 : Math.PI; S.add(p);
+      }
+    }
+    // propellers under the stern (turned per frame)
+    const props: THREE.Object3D[] = [];
+    const bronze = lam("bronze", () => ({ color: "#c08a3a" }));
+    for (const z of [-6, 0, 6]) {
+      const pg = new THREE.Group(); pg.position.set(-hl + (z === 0 ? 2 : 6), -4.2, z);
+      const pb = new Batch();
+      pb.add(new THREE.SphereGeometry(0.9, 14, 10), bronze);
+      for (let k = 0; k < 3; k++) { const a = (k / 3) * Math.PI * 2; const bl = new THREE.BoxGeometry(0.35, 3.4, 1.5); bl.translate(0, 1.9, 0); bl.rotateX(a); pb.add(bl, bronze, new THREE.Matrix4().makeRotationY(0.0)); }
+      pb.build(pg); props.push(pg); S.add(pg);
+      b.add(cyl(0.3, 0.3, V(-hl + 16, -4.2, z), V(-hl + (z === 0 ? 2 : 6), -4.2, z), 8), bronze);
+      if (z === 0) b.add(new THREE.BoxGeometry(1.2, 7, 0.5), redM, T(-hl - 1, -3.5, 0)); // rudder
+    }
+    b.build(S); fine.build(S, false);
+    // portholes along the hull and windows in the white decks: one see-through strip per side, tinted per light
+    const ports: THREE.MeshBasicMaterial[] = [];
+    const strip = (key: string, rows: number, per: number, rr: number, len: number, hgt: number, x: number, y: number, z: number, square: boolean) => {
+      const m = new THREE.MeshBasicMaterial({ map: portTex(key, rows, per, rr, square), transparent: true, depthWrite: false, fog: true, color: new THREE.Color(1, 1, 1) });
+      ports.push(m);
+      for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(len, hgt), m); p.position.set(x, y, s * z); p.rotation.y = s > 0 ? 0 : Math.PI; p.layers.set(NOINK); p.renderOrder = 2; S.add(p); }
+    };
+    strip("hull", 3, 120, 11, 180, 9, -6, 9.5, HW + 0.15, false);
+    strip("sup", 1, 90, 16, hl * 2 - 50, 3.2, -6, DY - 4, RAIL + 0.05, true);
+    return { g: S, ports, props };
+  }
+  /** a lifeboat as [geometry, "w" (white hull) | "i" (wood)] pairs, ~4.4 m before scaling */
+  private lifeboatGeo(): [THREE.BufferGeometry, "w" | "i"][] {
+    const shape = new THREE.Shape();
+    shape.moveTo(-2.2, 0); shape.quadraticCurveTo(-2.0, -0.8, -0.8, -0.82); shape.lineTo(0.8, -0.82); shape.quadraticCurveTo(2.0, -0.8, 2.3, 0);
+    shape.quadraticCurveTo(2.0, 0.8, 0.8, 0.82); shape.lineTo(-0.8, 0.82); shape.quadraticCurveTo(-2.0, 0.8, -2.2, 0);
+    const outer = new THREE.ExtrudeGeometry(shape, { depth: 0.62, bevelEnabled: false, curveSegments: 10 }); outer.rotateX(Math.PI / 2); outer.translate(0, 0.62, 0);
+    const p = outer.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) if (p.getY(i) < 0.1) p.setZ(i, p.getZ(i) * 0.45);
+    outer.computeVertexNormals();
+    const deck = new THREE.ShapeGeometry(shape, 10); deck.rotateX(-Math.PI / 2); deck.scale(0.94, 1, 0.9); deck.translate(0, 0.3, 0);
+    const out: [THREE.BufferGeometry, "w" | "i"][] = [[outer, "w"], [deck, "i"]];
+    for (const x of [-1.5, -0.35, 0.8]) { const s = new THREE.BoxGeometry(0.28, 0.06, 1.5); s.translate(x, 0.47, 0); out.push([s, "i"]); }
+    const gun = new THREE.BoxGeometry(4.3, 0.07, 0.07); for (const z of [-0.8, 0.8]) out.push([gun.clone().translate(0.05, 0.64, z * 0.98), "i"]);
+    return out;
+  }
+  private buildLifeboat(s: number): ShipParts {
+    const S = new THREE.Group(), b = new Batch();
+    const w = lam("lbWhite", () => ({ color: "#f6f3ea" })), i = lam("lbIn", () => ({ map: beamHD(), color: "#c9a27a" }));
+    const m = new THREE.Matrix4().makeScale(s, s, s);
+    for (const [g, k] of this.lifeboatGeo()) b.add(g, k === "w" ? w : i, m);
+    // oars resting over the gunwales
+    for (const z of [-1, 1]) b.add(cyl(0.05, 0.05, V(-1.2 * s, 0.66 * s, z * 0.7 * s), V(1.4 * s, 0.4 * s, z * 1.7 * s), 6), i);
+    b.build(S);
+    return { g: S, ports: [], props: [] };
+  }
+  /** the cruiser HMS Hawke (~110 m, bow +x): grey hull with a ram bow, two funnels, a mast */
+  private buildHawke(): ShipParts {
+    const S = new THREE.Group(), b = new Batch();
+    const grey = lam("hawkeGrey", () => ({ color: "#7a828c" })), dark = lam("hawkeDark", () => ({ color: "#4a5058" })), buff = lam("hawkeBuff", () => ({ color: "#c8b088" }));
+    const s = new THREE.Shape();
+    s.moveTo(-55, -8); s.lineTo(35, -9); s.quadraticCurveTo(52, -6, 58, 0); s.quadraticCurveTo(52, 6, 35, 9); s.lineTo(-55, 8); s.quadraticCurveTo(-60, 0, -55, -8);
+    const hull = new THREE.ExtrudeGeometry(s, { depth: 14, bevelEnabled: false, curveSegments: 10 }); hull.rotateX(Math.PI / 2); hull.translate(0, 8, 0);
+    b.add(hull, grey);
+    b.add(new THREE.ExtrudeGeometry(s, { depth: 0.6, bevelEnabled: false }).rotateX(Math.PI / 2).translate(0, 8.3, 0), dark);
+    box(b, grey, -30, 8, -5, 22, 12, 5); box(b, dark, 18, 12, -4, 24, 15, 4);
+    for (const x of [6, -12]) b.add(new THREE.CylinderGeometry(2.0, 2.2, 13, 20), buff, T(x, 18.5, 0));
+    b.add(cyl(0.3, 0.2, V(28, 8, 0), V(28, 34, 0), 8), dark);
+    b.add(cyl(0.6, 0.6, V(40, 10, 0), V(52, 10.5, 0), 10), dark); // fore gun
+    b.build(S);
+    return { g: S, ports: [], props: [] };
+  }

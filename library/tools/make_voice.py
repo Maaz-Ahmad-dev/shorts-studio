@@ -2,7 +2,7 @@
 import asyncio, json, subprocess, os, edge_tts, numpy as np
 from scipy.io import wavfile
 VOICE = "en-US-AndrewMultilingualNeural"
-FF = r"<ENGINE>/out/ffbin/ffmpeg.exe"  # LIBRARY COPY: set to the engine's pirate/out/ffbin/ffmpeg.exe when you copy this file
+FF = r"C:/Users/muaza/Videos/Animated Videos/pirate/out/ffbin/ffmpeg.exe"
 SR = 48000
 lines = json.load(open("lines.json", encoding="utf-8"))
 os.makedirs("parts", exist_ok=True)
@@ -11,12 +11,12 @@ async def gen(i, L):
     if os.path.exists(ck):
         c = json.load(open(ck))
         if c["t"] == L["t"] and c["rate"] == L["rate"] and c["pitch"] == L["pitch"]: return c["words"]
-    for k in range(5):
+    for k in range(14):
         try:
             w = await gen1(i, L)
             json.dump({"t": L["t"], "rate": L["rate"], "pitch": L["pitch"], "words": w}, open(ck, "w"))
             return w
-        except Exception as e: print('retry', i, k, type(e).__name__); await asyncio.sleep(2 + 2*k)
+        except Exception as e: print('retry', i, k, type(e).__name__); await asyncio.sleep(3 + 3*k)
     raise SystemExit('tts failed')
 async def gen1(i, L):
     c = edge_tts.Communicate(L["t"], L.get("v", VOICE), rate=L["rate"], pitch=L["pitch"], volume=L.get("vol", "+0%"), boundary="WordBoundary")
