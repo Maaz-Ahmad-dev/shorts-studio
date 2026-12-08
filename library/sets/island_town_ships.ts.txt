@@ -1,0 +1,294 @@
+  // ======================= SAN NICOLAS ISLAND =======================
+  private buildIsle() {
+    const G = this.sets.isle;
+    // ---- terrain: one height-field mesh with painted vertex colours (wet sand, sand, dry scrub grass, cliff rock) ----
+    const X0 = -190, X1 = 190, Z0 = -32, Z1 = 170, ST = 1.0;
+    const nx = Math.round((X1 - X0) / ST) + 1, nzz = Math.round((Z1 - Z0) / ST) + 1;
+    const pos = new Float32Array(nx * nzz * 3), col = new Float32Array(nx * nzz * 3), uv = new Float32Array(nx * nzz * 2);
+    const c = new THREE.Color(), cWet = new THREE.Color("#b89a72"), cSand = new THREE.Color("#ead6a6"), cSand2 = new THREE.Color("#dcc490"),
+      cDry = new THREE.Color("#c4b47a"), cGreen = new THREE.Color("#8fa45a"), cRock = new THREE.Color("#a3927e"), cDeep = new THREE.Color("#8a8a70");
+    const H = (x: number, z: number) => ground(x, z);
+    for (let j = 0; j < nzz; j++) for (let i = 0; i < nx; i++) {
+      const x = X0 + i * ST, z = Z0 + j * ST, y = H(x, z), k = j * nx + i;
+      pos[k * 3] = x; pos[k * 3 + 1] = y; pos[k * 3 + 2] = z; uv[k * 2] = x / 6; uv[k * 2 + 1] = z / 6;
+      const d = inland(x, z), sl = Math.hypot(H(x + 0.5, z) - H(x - 0.5, z), H(x, z + 0.5) - H(x, z - 0.5));
+      const n = 0.5 + 0.5 * Math.sin(x * 0.23 + z * 0.17) * Math.cos(z * 0.31 - x * 0.07);
+      if (y < 0.05) c.copy(cWet).lerp(cDeep, Math.min(1, -y / 2));
+      else if (y < 0.35 && d < 6) c.copy(cWet).lerp(cSand, (y - 0.05) / 0.3);
+      else { c.copy(cSand).lerp(cSand2, n); const gk = THREE.MathUtils.smoothstep(d, 7, 14); if (gk > 0) c.lerp(new THREE.Color().copy(cDry).lerp(cGreen, n), gk); }
+      if (sl > 0.75) c.lerp(cRock, THREE.MathUtils.smoothstep(sl, 0.75, 1.3));
+      col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
+    }
+    const idx: number[] = [];
+    for (let j = 0; j < nzz - 1; j++) for (let i = 0; i < nx - 1; i++) {
+      const a = j * nx + i, b = a + 1, d = a + nx, e = d + 1;
+      if (Math.max(pos[a * 3 + 1], pos[b * 3 + 1], pos[d * 3 + 1], pos[e * 3 + 1]) < -1.5) continue;
+      idx.push(a, d, b, b, d, e);
+    }
+    const tg = new THREE.BufferGeometry();
+    tg.setAttribute("position", new THREE.BufferAttribute(pos, 3)); tg.setAttribute("color", new THREE.BufferAttribute(col, 3)); tg.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+    tg.setIndex(idx); tg.computeVertexNormals();
+    const gt = grainTex(); gt.wrapS = gt.wrapT = THREE.RepeatWrapping;
+    const terrM = twoTone(new THREE.MeshLambertMaterial({ vertexColors: true, map: gt }));
+    const base = terrM.onBeforeCompile;
+    terrM.onBeforeCompile = (sh, r) => {
+      base.call(terrM, sh, r);
+      Object.assign(sh.uniforms, this.foamU);
+      sh.vertexShader = sh.vertexShader
+        .replace("#include <common>", "#include <common>\nvarying vec3 vTW;")
+        .replace("#include <project_vertex>", "#include <project_vertex>\nvTW = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+      // surf: a white foam band that washes up and back over the wet sand
+      sh.fragmentShader = sh.fragmentShader
+        .replace("#include <common>", "#include <common>\nvarying vec3 vTW;\nuniform float uFoamT;")
+        .replace("#include <color_fragment>", `#include <color_fragment>
+  { float run = 0.07 + 0.07 * sin(uFoamT * 1.3 + vTW.x * 0.05) + 0.03 * sin(uFoamT * 2.9 + vTW.x * 0.21);
+    float band = smoothstep(run - 0.05, run - 0.015, vTW.y) * (1.0 - smoothstep(run - 0.01, run + 0.02, vTW.y));
+    float lace = 0.6 + 0.4 * sin(vTW.x * 3.1 + vTW.z * 2.3 + uFoamT * 1.7);
+    float under = 1.0 - smoothstep(-0.02, run - 0.03, vTW.y);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.97, 0.98, 1.0), band * lace * 0.95);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.72, 0.78, 0.82), under * 0.6); }`);
+    };
+    terrM.customProgramCacheKey = () => "isleTerrain2";
+    const terr = new THREE.Mesh(tg, terrM);
+    terr.receiveShadow = true; terr.castShadow = true;
+    G.add(terr);
+
+    // ---- props: rocks, scrub, driftwood ----
+    const b = new Batch();
+    const stoneM = lam("isleStone", () => ({ map: stoneHD("isleStoneHD", ["#b4a690", "#a89a84", "#bcae98", "#9c8e7a"], "#8a7c68") }));
+    const darkStone = lam("isleWetStone", () => ({ color: "#6e6658" }));
+    const bushM = [lam("bushA", () => ({ color: "#6f8a46" })), lam("bushB", () => ({ color: "#86964e" })), lam("bushC", () => ({ color: "#5e7a44" }))];
+    const wood = lam("drift", () => ({ map: beamHD(), color: "#c8b498" }));
+    const rr = rng(4242);
+    // camera positions of every island shot: nothing big may sit within 3 m of a lens
+    const lenses: THREE.Vector3[] = [];
+    for (const s of SHOTS) if (s.set === "isle") for (let f = s.a; f < s.b; f += 4) lenses.push(V(...camAt(s.id, f).pos));
+    const clear = (x: number, y: number, z: number, r: number) => lenses.every((l) => l.distanceTo(V(x, y, z)) > r + 2.5);
+    // seal rocks
+    for (const [x, z, r] of ROCKS) { const y = ground(x, z); if (clear(x, y, z, r)) b.add(rockGeo(r, Math.round(x * 7 + z)), darkStone, T(x, y + r * 0.1, z)); }
+    // boulders along the beach toe and around the cliff foot
+    for (let k = 0; k < 70; k++) {
+      const a = rr() * Math.PI * 2, rad = CLIFF.rx * (1.0 + 0.25 * rr()), x = CLIFF.x + Math.cos(a) * rad, z = CLIFF.z + Math.sin(a) * CLIFF.rz * (1.0 + 0.25 * rr());
+      const y = ground(x, z), r = 0.6 + 1.8 * rr();
+      if (y < 4 && clear(x, y, z, r)) b.add(rockGeo(r, k + 100), k % 3 ? stoneM : darkStone, T(x, Math.max(y, -0.6) + r * 0.15, z));
+    }
+    for (let k = 0; k < 40; k++) {
+      const x = -50 + 110 * rr(), z = 6 + 18 * rr(), y = ground(x, z), r = 0.3 + 0.7 * rr();
+      if (Math.hypot(x - HUT[0], z - HUT[2]) < 7 || !clear(x, y, z, r)) continue;
+      b.add(rockGeo(r, k + 300), stoneM, T(x, y + r * 0.1, z));
+    }
+    // scrub on the dunes and hills, denser inland
+    for (let k = 0; k < 1500; k++) {
+      const x = -175 + 350 * rr(), z = 4 + 160 * rr(), d = inland(x, z);
+      if (d < 9 + 6 * rr() || Math.hypot(x - HUT[0], z - HUT[2]) < 6) continue;
+      const y = ground(x, z), s = 0.5 + 1.3 * rr() * Math.min(1, d / 40);
+      if (!clear(x, y, z, s)) continue;
+      b.add(bushGeo(k), bushM[k % 3], TR(x, y - 0.1, z, rr() * 6, V(s * (1 + 0.4 * rr()), s, s)));
+    }
+    // cliff-top scrub (her lookout stays clear)
+    for (let k = 0; k < 90; k++) {
+      const a = rr() * Math.PI * 2, rad = Math.sqrt(rr()) * 0.85, x = CLIFF.x + Math.cos(a) * CLIFF.rx * rad, z = CLIFF.z + Math.sin(a) * CLIFF.rz * rad;
+      if (Math.hypot(x + 66, z + 4) < 6) continue;
+      const y = ground(x, z), s = 0.4 + 0.8 * rr();
+      if (clear(x, y, z, s)) b.add(bushGeo(k + 2000), bushM[k % 3], TR(x, y - 0.1, z, rr() * 6, V(s, s, s)));
+    }
+    // driftwood logs on the beach
+    for (const [x, z, a, l] of [[-12, 3.5, 0.4, 3.2], [14, 4.5, -0.8, 2.4], [-24, 2.2, 1.2, 4.0], [16, 8.5, 2.0, 1.8]]) {
+      const y = ground(x, z) + 0.12;
+      b.add(cyl(0.16, 0.12, V(x - Math.cos(a) * l / 2, y, z - Math.sin(a) * l / 2), V(x + Math.cos(a) * l / 2, y, z + Math.sin(a) * l / 2), 8), wood);
+    }
+    // fire-pit ring of stones
+    for (let k = 0; k < 9; k++) { const a = (k / 9) * Math.PI * 2; const x = FIRE[0] + Math.cos(a) * 0.55, z = FIRE[2] + Math.sin(a) * 0.55; b.add(rockGeo(0.14, k + 500, 0.8), darkStone, T(x, ground(x, z) + 0.04, z)); }
+    // a log seat by the fire
+    b.add(cyl(0.2, 0.2, V(FIRE[0] - 2.2, FIRE[1] + 0.18, FIRE[2] - 0.6), V(FIRE[0] - 1.0, FIRE[1] + 0.18, FIRE[2] + 0.4), 10), wood);
+    b.build(G);
+
+    // ---- the whale-bone hut (shown once she has built it) ----
+    this.hut = new THREE.Group();
+    const hb = new Batch();
+    const bone = lam("whaleBone", () => ({ color: "#efe4cc" }));
+    const thatch = lam("hutThatch", () => ({ map: thatchTex() }));
+    const [hx, hy, hz] = HUT;
+    // brush-and-hide shell over the back half, opening toward the beach (-z)
+    const shell = new THREE.SphereGeometry(1.9, 22, 12, 0, Math.PI * 1.25, 0, Math.PI / 2);
+    shell.scale(1, 1.05, 1); shell.rotateY(-Math.PI * 0.125 + Math.PI);
+    hb.add(shell, thatch, T(hx, hy - 0.05, hz));
+    // curved rib bones standing in a ring and leaning in to meet over the top
+    for (let k = 0; k < 11; k++) {
+      const a = Math.PI * 0.95 - (k / 10) * Math.PI * 1.9 + Math.PI / 2, bx = hx + Math.cos(a) * 2.05, bz = hz + Math.sin(a) * 2.05;
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i <= 10; i++) { const u = i / 10, rr2 = 2.05 * (1 - 0.82 * u ** 1.6); pts.push(V(hx + Math.cos(a) * rr2, hy - 0.05 + 2.35 * Math.sin(u * Math.PI * 0.5), hz + Math.sin(a) * rr2)); }
+      hb.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 14, 0.075 - 0.012 * (k % 3), 7, false), bone);
+      hb.add(new THREE.SphereGeometry(0.1, 8, 6), bone, T(bx, hy, bz));
+    }
+    // a whale skull-ish jaw bone lying by the door, and a drying rack of two sticks + a cross bar
+    hb.add(new THREE.TorusGeometry(0.9, 0.08, 6, 18, Math.PI * 0.8), bone, new THREE.Matrix4().compose(V(hx + 2.6, hy + 0.08, hz - 1.6), new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0.4)), V(1, 1, 1)));
+    const stick = lam("hutStick", () => ({ map: beamHD(), color: "#8a6a4a" }));
+    for (const dx of [-1, 1]) hb.add(cyl(0.04, 0.035, V(hx - 3 + dx * 0.8, hy, hz - 0.5), V(hx - 3 + dx * 0.8, hy + 1.7, hz - 0.5), 6), stick);
+    hb.add(cyl(0.035, 0.035, V(hx - 3.9, hy + 1.6, hz - 0.5), V(hx - 2.1, hy + 1.6, hz - 0.5), 6), stick);
+    hb.build(this.hut);
+    G.add(this.hut);
+    // ---- fire glow ----
+    this.fireG = new THREE.Group();
+    const fm = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 2.0, 0.8), fog: false }));
+    fm.position.set(FIRE[0], FIRE[1] + 0.25, FIRE[2]); fm.layers.set(NOINK); this.fireG.add(fm);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: new THREE.Color(1, 0.6, 0.3), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    halo.position.copy(fm.position); halo.scale.setScalar(2.2); halo.layers.set(NOINK); this.fireG.add(halo);
+    this.fireGlow = { mesh: fm, halo, base: new THREE.Color(3.4, 2.0, 0.8) };
+    G.add(this.fireG);
+  }
+
+  /** a two-masted schooner (~22 m), bow toward local +x */
+  private buildSchooner() {
+    const S = new THREE.Group(), b = new Batch();
+    const hullM = lam("hull", () => ({ map: beamHD(), color: "#4a3428" })), stripe = lam("hullStripe", () => ({ color: "#d9b04a" }));
+    const deckM = lam("deck", () => ({ map: beamHD(), color: "#c9a27a" })), mastM = lam("mast", () => ({ map: beamHD(), color: "#8a6440" }));
+    const sailM = twoTone(new THREE.MeshLambertMaterial({ map: sailTex(), side: THREE.DoubleSide }));
+    const shape = new THREE.Shape();
+    shape.moveTo(-10, -2.4); shape.lineTo(5, -2.8); shape.quadraticCurveTo(10, -2.2, 12.5, 0); shape.quadraticCurveTo(10, 2.2, 5, 2.8); shape.lineTo(-10, 2.4); shape.quadraticCurveTo(-11, 0, -10, -2.4);
+    const hull = new THREE.ExtrudeGeometry(shape, { depth: 3.2, bevelEnabled: false, curveSegments: 10 });
+    hull.rotateX(Math.PI / 2); // extrude goes down (-y) from y = 0
+    const hp = hull.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < hp.count; i++) { const y = hp.getY(i); if (y < -0.1) { const k = 0.62; hp.setX(i, hp.getX(i) * (0.92 + 0.08 * k)); hp.setZ(i, hp.getZ(i) * k); } }
+    hull.translate(0, 1.6, 0); hull.computeVertexNormals();
+    b.add(hull, hullM);
+    const deck = new THREE.ShapeGeometry(shape, 10); deck.rotateX(-Math.PI / 2); deck.translate(0, 1.55, 0);
+    b.add(deck, deckM);
+    b.add(new THREE.ExtrudeGeometry(shape, { depth: 0.25, bevelEnabled: false }).rotateX(Math.PI / 2).scale(1.01, 1, 1.01).translate(0, 1.0, 0), stripe);
+    // masts, bowsprit, cabin
+    b.add(cyl(0.2, 0.14, V(3.5, 1.5, 0), V(3.5, 17, 0), 10), mastM);
+    b.add(cyl(0.2, 0.14, V(-3.5, 1.5, 0), V(-3.5, 18, 0), 10), mastM);
+    b.add(cyl(0.14, 0.08, V(11, 2.2, 0), V(17, 3.4, 0), 8), mastM);
+    box(b, deckM, -8.5, 1.55, -1.4, -5.5, 2.5, 1.4);
+    b.build(S);
+    // gaff sails + jib (their own meshes: they disappear when the ship is at anchor)
+    const sail = (pts: [number, number][], x0: number) => {
+      const g = new THREE.BufferGeometry(), v: number[] = [], u: number[] = [];
+      for (const i of [0, 1, 2, 0, 2, 3]) { const p = pts[i % pts.length]; v.push(x0 + p[0], p[1], 0.05); u.push(p[0] / 4, p[1] / 4); }
+      g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(u, 2)); g.computeVertexNormals();
+      const m = new THREE.Mesh(g, sailM); m.castShadow = true; m.receiveShadow = true; return m;
+    };
+    const main = sail([[0, 2.6], [-7.5, 2.4], [-7.0, 13.5], [0, 16.5]], -3.6);
+    const fore = sail([[0, 2.6], [-6.2, 2.4], [-5.8, 12.5], [0, 15.5]], 3.4);
+    const jibG = new THREE.BufferGeometry(); jibG.setAttribute("position", new THREE.Float32BufferAttribute([3.8, 2.4, 0, 16.5, 3.3, 0, 3.8, 15.5, 0], 3)); jibG.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 3, 0, 0, 3], 2)); jibG.computeVertexNormals();
+    const jib = new THREE.Mesh(jibG, sailM); jib.castShadow = true;
+    // rigging lines
+    const rig = new Batch(), rope = lam("rope", () => ({ color: "#3a2a20" }));
+    for (const [a, c2] of [[[3.5, 17, 0], [16.5, 3.4, 0]], [[3.5, 17, 0], [-3.5, 18, 0]], [[-3.5, 18, 0], [-10, 1.6, 0]], [[3.5, 17, 0], [3.5, 1.6, 2.6]], [[3.5, 17, 0], [3.5, 1.6, -2.6]], [[-3.5, 18, 0], [-3.5, 1.6, 2.4]], [[-3.5, 18, 0], [-3.5, 1.6, -2.4]]] as [number[], number[]][])
+      rig.add(cyl(0.03, 0.03, V(a[0], a[1], a[2]), V(c2[0], c2[1], c2[2]), 4), rope);
+    rig.build(S, false);
+    this.sails = [main, fore, jib];
+    S.add(main, fore, jib);
+    return S;
+  }
+  private buildRowboat() {
+    const S = new THREE.Group(), b = new Batch();
+    const hullM = lam("rowHull", () => ({ map: beamHD(), color: "#7a5a3e" })), seat = lam("rowSeat", () => ({ map: beamHD(), color: "#c9a27a" }));
+    const shape = new THREE.Shape();
+    shape.moveTo(-2, -0.7); shape.lineTo(1.0, -0.8); shape.quadraticCurveTo(2.0, -0.5, 2.4, 0); shape.quadraticCurveTo(2.0, 0.5, 1.0, 0.8); shape.lineTo(-2, 0.7); shape.lineTo(-2, -0.7);
+    const outer = new THREE.ExtrudeGeometry(shape, { depth: 0.6, bevelEnabled: false }); outer.rotateX(Math.PI / 2); outer.translate(0, 0.62, 0);
+    const p = outer.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) if (p.getY(i) < 0.1) p.setZ(i, p.getZ(i) * 0.5);
+    outer.computeVertexNormals();
+    b.add(outer, hullM);
+    box(b, seat, -0.3, 0.45, -0.7, 0.0, 0.52, 0.7); box(b, seat, -1.5, 0.45, -0.65, -1.2, 0.52, 0.65);
+    b.add(cyl(0.03, 0.03, V(-0.5, 0.6, 0.6), V(1.6, 0.1, 1.4), 5), seat);
+    b.build(S);
+    return S;
+  }
+
+  // ======================= SANTA BARBARA, 1853 =======================
+  private buildTown() {
+    const G = this.sets.town, b = new Batch(), O = tp(0, 0);
+    const dirt = lam("plazaDirtM", () => { const t = dirtTex(); t.repeat.set(1, 1); return { map: t }; });
+    const gnd = new THREE.PlaneGeometry(900, 900, 1, 1); gnd.rotateX(-Math.PI / 2);
+    const uvA = gnd.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uvA.count; i++) uvA.setXY(i, uvA.getX(i) * 90, uvA.getY(i) * 90);
+    b.add(gnd, dirt, T(O[0], 0, O[2]));
+    const roofM = lam("tileRoof", () => ({ map: roofHD("#b8583a") }));
+    const beamM = lam("adobeBeam", () => ({ map: beamHD(), color: "#6a4a32" }));
+    const rr = rng(77);
+    // adobe houses: one storey, thick plaster walls, low red tile roofs, some with a front porch (ramada)
+    const adobe = (x: number, z: number, yaw: number, w: number, d: number, h: number, k: number, porch: boolean) => {
+      const walls = ["#efe2c8", "#f2dcc0", "#e8d4b4", "#f4e8d4", "#ecd2b0"], wall = walls[k % walls.length];
+      const m = TR(O[0] + x, 0, O[2] + z, yaw);
+      const front = lam(`adF${k}`, () => ({ map: adobeTex(`F${k}`, w, h, wall, true, Math.max(1, Math.round(w / 3.2))) }));
+      const side = lam(`adS${k}`, () => ({ map: adobeTex(`S${k}`, d, h, wall, false, 1) }));
+      const hw = w / 2, hd = d / 2;
+      const q = (a: number[], bb: number[], c: number[], dd: number[], mat: THREE.Material) => {
+        const g = new THREE.BufferGeometry(), v = [a, bb, c, a, c, dd].flat();
+        g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2)); g.computeVertexNormals();
+        b.add(g, mat, m);
+      };
+      q([-hw, 0, hd], [hw, 0, hd], [hw, h, hd], [-hw, h, hd], front);
+      q([hw, 0, -hd], [-hw, 0, -hd], [-hw, h, -hd], [hw, h, -hd], side);
+      q([-hw, 0, -hd], [-hw, 0, hd], [-hw, h, hd], [-hw, h, -hd], side);
+      q([hw, 0, hd], [hw, 0, -hd], [hw, h, -hd], [hw, h, hd], side);
+      // low gable roof along x, tiles overhang
+      const rh = 1.1, o = 0.5;
+      const roofQ = (a: number[], bb: number[], c: number[], dd: number[]) => {
+        const g = new THREE.BufferGeometry(), v = [a, bb, c, a, c, dd].flat(), uw = (w + 2 * o) / 3, vh = (hd + o) / 3;
+        g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, uw, 0, uw, vh, 0, 0, uw, vh, 0, vh], 2)); g.computeVertexNormals();
+        b.add(g, roofM, m);
+      };
+      roofQ([-hw - o, h - 0.2, hd + o], [hw + o, h - 0.2, hd + o], [hw + o, h + rh, 0], [-hw - o, h + rh, 0]);
+      roofQ([hw + o, h - 0.2, -hd - o], [-hw - o, h - 0.2, -hd - o], [-hw - o, h + rh, 0], [hw + o, h + rh, 0]);
+      const gw = lam(`adG${k}`, () => ({ color: wall }));
+      for (const s of [-1, 1]) {
+        const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(s < 0 ? [-hw, h, -hd, -hw, h, hd, -hw, h + rh, 0] : [hw, h, hd, hw, h, -hd, hw, h + rh, 0], 3)); g.computeVertexNormals();
+        b.add(g, gw, m);
+      }
+      if (porch) {
+        for (const px of [-hw + 0.4, 0, hw - 0.4]) b.add(cyl(0.09, 0.09, V(px, 0, hd + 2.0), V(px, h - 0.5, hd + 2.0), 8), beamM, m);
+        box(b, beamM, -hw, h - 0.55, hd, hw, h - 0.45, hd + 2.2, 0, m);
+        box(b, roofM, -hw - 0.1, h - 0.45, hd, hw + 0.1, h - 0.38, hd + 2.3, 0, m);
+      }
+    };
+    // ring of houses around the plaza; north is left open for the mission
+    const spots: [number, number, number, number, number, number, boolean][] = [
+      [-19, -6, Math.PI / 2, 12, 7, 3.6, true], [-20, 9, Math.PI / 2, 10, 7, 3.4, false], [19, -7, -Math.PI / 2, 11, 7, 3.8, false], [20, 8, -Math.PI / 2, 12, 7, 3.5, true],
+      [-8, 20, Math.PI, 11, 7, 3.6, true], [7, 21, Math.PI, 10, 6, 3.3, false], [-30, -18, Math.PI / 3, 9, 6, 3.2, false], [31, -18, -Math.PI / 3, 9, 6, 3.4, false],
+      [-34, 18, Math.PI * 0.7, 10, 6, 3.4, false], [33, 20, -Math.PI * 0.7, 10, 6, 3.3, true], [-12, -16, Math.PI * 0.15, 7, 6, 3.2, false], [13, -16, -Math.PI * 0.15, 7, 6, 3.2, false],
+    ];
+    spots.forEach(([x, z, yaw, w, d, h, porch], k) => adobe(x, z, yaw, w, d, h, k, porch));
+    // the mission: a long nave, a broad facade with a stepped pediment, two bell towers with domed caps and crosses
+    {
+      const [mx, , mz] = MISSION, wallM = lam("missionWall", () => ({ map: adobeTex("mission", 18, 11, "#f2e6cc", true, 2) })), plain = lam("missionPlain", () => ({ color: "#efe0c2" }));
+      const trim = lam("missionTrim", () => ({ color: "#d9a86a" })), dark = lam("missionDark", () => ({ color: "#3a2a26" })), dome = lam("missionDome", () => ({ color: "#c8603a" }));
+      box(b, plain, mx - 7, 0, mz - 42, mx + 7, 10, mz - 1); // nave
+      b.add(new THREE.PlaneGeometry(14, 10), wallM, T(mx, 5, mz + 0.02));
+      b.add(new THREE.BoxGeometry(14.6, 0.5, 1), trim, T(mx, 10.2, mz - 0.4));
+      const ped = new THREE.Shape(); ped.moveTo(-7, 0); ped.lineTo(-4.5, 2.5); ped.lineTo(-2, 2.5); ped.lineTo(0, 4.4); ped.lineTo(2, 2.5); ped.lineTo(4.5, 2.5); ped.lineTo(7, 0);
+      b.add(new THREE.ExtrudeGeometry(ped, { depth: 0.8, bevelEnabled: false }), plain, T(mx, 10.4, mz - 0.6));
+      b.add(cyl(0.6, 0.6, V(mx, 12.2, mz + 0.25), V(mx, 12.2, mz + 0.3), 18), dark); // round window
+      for (const s of [-1, 1]) {
+        const tx = mx + s * 9.6;
+        box(b, plain, tx - 2.6, 0, mz - 4.6, tx + 2.6, 13.5, mz + 0.4);
+        box(b, trim, tx - 2.8, 13.5, mz - 4.8, tx + 2.8, 14.0, mz + 0.6);
+        box(b, plain, tx - 2.0, 14.0, mz - 4.0, tx + 2.0, 17.0, mz - 0.2);
+        box(b, dark, tx - 0.9, 14.6, mz - 0.22, tx + 0.9, 16.4, mz - 0.1); // bell opening
+        box(b, trim, tx - 2.2, 17.0, mz - 4.2, tx + 2.2, 17.4, mz);
+        const dm = new THREE.SphereGeometry(1.9, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2); b.add(dm, dome, T(tx, 17.4, mz - 2.1));
+        box(b, dark, tx - 0.07, 19.2, mz - 2.17, tx + 0.07, 20.6, mz - 2.03); box(b, dark, tx - 0.45, 20.0, mz - 2.17, tx + 0.45, 20.14, mz - 2.03);
+      }
+      for (let k = 0; k < 4; k++) box(b, lam("missionStep", () => ({ map: stoneHD() })), mx - 6 - k * 0.3, 0, mz + 0.3 + k * 0.5, mx + 6 + k * 0.3, 0.6 - k * 0.15, mz + 0.8 + k * 0.5);
+    }
+    // oaks round the edge, a hitching rail, a cart wheel
+    const leaf = [lam("oakA", () => ({ color: "#5d7f3e" })), lam("oakB", () => ({ color: "#6f9046" }))], bark = lam("oakBark", () => ({ map: beamHD(), color: "#6a4e3a" }));
+    for (let k = 0; k < 26; k++) {
+      const a = (k / 26) * Math.PI * 2 + 0.2, rad = 46 + 18 * rr(), x = O[0] + Math.cos(a) * rad, z = O[2] + Math.sin(a) * rad;
+      if (Math.abs(x - MISSION[0]) < 18 && z < O[2] - 20) continue;
+      const s = 0.9 + 0.6 * rr();
+      b.add(cyl(0.35 * s, 0.25 * s, V(x, 0, z), V(x, 3.2 * s, z), 8), bark);
+      for (let i = 0; i < 4; i++) b.add(bushGeo(k * 5 + i), leaf[(k + i) % 2], TR(x + (i - 1.5) * 1.3 * s, 3.6 * s + (i % 2) * 0.8 * s, z + ((i * 7) % 3 - 1) * 1.1 * s, i, V(2.6 * s, 2.4 * s, 2.6 * s)));
+    }
+    b.add(cyl(0.06, 0.06, V(O[0] + 5.5, 0.95, O[2] - 1), V(O[0] + 5.5, 0.95, O[2] + 3.5), 6), beamM);
+    for (const zz of [-1, 3.5]) b.add(cyl(0.07, 0.07, V(O[0] + 5.5, 0, O[2] + zz), V(O[0] + 5.5, 1.05, O[2] + zz), 6), beamM);
+    // distant hills (the mountains behind Santa Barbara)
+    const hillM = [lam("hillA", () => ({ color: "#8a9a62" })), lam("hillB", () => ({ color: "#9aa06a" })), lam("hillC", () => ({ color: "#7a8e5a" }))];
+    for (let k = 0; k < 9; k++) {
+      const x = O[0] - 420 + k * 105 + 30 * rr(), z = O[2] - 260 - 60 * rr(), s = 90 + 60 * rr();
+      b.add(new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), hillM[k % 3], TR(x, -4, z, 0, V(s * 1.4, s * 0.55, s)));
+    }
+    b.build(G);
+  }
+

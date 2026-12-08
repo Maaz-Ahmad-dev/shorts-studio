@@ -1,0 +1,71 @@
+  // ======================= THE 1966 UNIVERSITY ROOM =======================
+  private buildRoom() {
+    const G = this.sets.room, b = new Batch(), sh = new Batch();
+    const { X0, X1, Z0, Z1, H } = ROOM, o = rp(0, 0);
+    const X = (x: number) => o[0] + x;
+    const wallM = lam("rWall", () => ({ map: ctex("rWallT", 512, 512, (g, r) => {
+      g.fillStyle = "#efe0bd"; g.fillRect(0, 0, 512, 512);
+      for (let k = 0; k < 160; k++) { g.fillStyle = `rgba(150,120,80,${0.03 * r()})`; g.fillRect(r() * 512, r() * 512, 30 + 60 * r(), 6 + 10 * r()); }
+      g.fillStyle = "#7fa08a"; g.fillRect(0, 380, 512, 132); g.fillStyle = "#5b7a66"; g.fillRect(0, 372, 512, 10);
+    }) }));
+    const floorM = lam("rFloor", () => ({ map: beamHD(), color: "#c99a62" }));
+    const ceilM = lam("rCeil", () => ({ color: "#f4ecdc" }));
+    const oak = lam("rOak", () => ({ map: beamHD(), color: "#a8703e" }));
+    const steel = lam("rSteel", () => ({ color: "#6f7a80" }));
+    const green = lam("rPodium", () => ({ map: beamHD(), color: "#3f6fb5" }));
+    // walls, floor, ceiling: no shadow casting, so the key light fills the room like big windows
+    box(sh, floorM, X(X0), -0.1, Z0, X(X1), 0, Z1, 1);
+    box(sh, ceilM, X(X0), H, Z0, X(X1), H + 0.1, Z1);
+    // the wall texture runs 0..1 over the wall height (dado band at the bottom)
+    const wall = (x0: number, z0: number, x1: number, z1: number) => {
+      const w = Math.hypot(x1 - x0, z1 - z0), g = new THREE.PlaneGeometry(w, H);
+      const uv = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * w / 2.5);
+      const m = new THREE.Mesh(g, wallM); m.position.set((x0 + x1) / 2, H / 2, (z0 + z1) / 2); m.lookAt((x0 + x1) / 2 + (z1 - z0), H / 2, (z0 + z1) / 2 - (x1 - x0));
+      m.receiveShadow = true; G.add(m);
+    };
+    wall(X(X1), Z0, X(X0), Z0); wall(X(X0), Z1, X(X1), Z1); wall(X(X0), Z0, X(X0), Z1); wall(X(X1), Z1, X(X1), Z0);
+    // the blackboard (green slate) with a big hand-drawn "?" and a chalk ledge
+    box(b, oak, X(BOARD.x - BOARD.w / 2 - 0.08), BOARD.y - BOARD.h / 2 - 0.08, Z0, X(BOARD.x + BOARD.w / 2 + 0.08), BOARD.y + BOARD.h / 2 + 0.08, Z0 + 0.04);
+    const slate = new THREE.Mesh(new THREE.PlaneGeometry(BOARD.w, BOARD.h), lam("rSlate", () => ({ map: ctex("rSlateT", 1024, 342, (g, r) => {
+      g.fillStyle = "#2f5242"; g.fillRect(0, 0, 1024, 342);
+      for (let k = 0; k < 60; k++) { g.fillStyle = `rgba(255,255,255,${0.02 + 0.03 * r()})`; g.beginPath(); g.ellipse(r() * 1024, r() * 342, 40 + 90 * r(), 10 + 14 * r(), r() * 0.4, 0, 7); g.fill(); }
+      g.fillStyle = "rgba(240,240,230,0.85)"; g.font = "bold 64px 'Comic Sans MS', cursive"; g.fillText("COLLEGE QUIZ", 300, 110);
+      g.font = "bold 40px 'Comic Sans MS', cursive"; g.fillStyle = "rgba(240,240,230,0.55)"; g.fillText("Q1 ... Q2 ... Q3 ...", 340, 200); g.fillText("1966", 80, 300);
+    }) })));
+    slate.position.set(X(BOARD.x), BOARD.y, Z0 + 0.045); slate.receiveShadow = true; G.add(slate);
+    box(b, oak, X(BOARD.x - BOARD.w / 2), BOARD.y - BOARD.h / 2 - 0.1, Z0, X(BOARD.x + BOARD.w / 2), BOARD.y - BOARD.h / 2 - 0.07, Z0 + 0.12);
+    // windows on the left wall: bright sky panes in white frames
+    for (const z of [-1.5, 1.6, 4.4]) {
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.5), new THREE.MeshBasicMaterial({ map: ctex("rWin", 256, 256, (g) => {
+        const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "#8fbff0"); gr.addColorStop(1, "#dcecf8"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+        g.fillStyle = "#f4f1ea"; g.fillRect(122, 0, 12, 256); g.fillRect(0, 122, 256, 12);
+      }), color: new THREE.Color(1.15, 1.15, 1.15), fog: false }));
+      pane.position.set(X(X0) + 0.02, 1.75, z); pane.rotation.y = Math.PI / 2; G.add(pane);
+      box(b, lam("rFrame", () => ({ color: "#f4f1ea" })), X(X0), 0.95, z - 0.85, X(X0) + 0.12, 1.0, z + 0.85);
+    }
+    // the quiz podium (blue front, wood top) and a buzzer on it
+    const P = PODIUM;
+    box(b, green, P[0] - 0.42, 0, P[2] - 0.22, P[0] + 0.42, 1.0, P[2] + 0.22, 1);
+    box(b, oak, P[0] - 0.48, 1.0, P[2] - 0.28, P[0] + 0.48, 1.05, P[2] + 0.28);
+    box(b, lam("rBuzz", () => ({ color: "#d8303a" })), P[0] - 0.2, 1.05, P[2] - 0.02, P[0] - 0.12, 1.08, P[2] + 0.06);
+    // the professor's desk with the tape recorder (an fx card) on it
+    const D = TDESK;
+    box(b, oak, D[0] - 0.75, 0.72, D[2] - 0.4, D[0] + 0.75, 0.78, D[2] + 0.4, 1);
+    box(b, oak, D[0] - 0.72, 0, D[2] - 0.36, D[0] - 0.3, 0.72, D[2] + 0.36, 1);
+    box(b, oak, D[0] + 0.3, 0, D[2] - 0.36, D[0] + 0.72, 0.72, D[2] + 0.36, 1);
+    // students' desks: wood top on a steel frame, one in front (-z) of each seat, plus a chair
+    for (const s of STUDENTS) {
+      box(b, oak, s[0] - 0.42, 0.7, s[2] - 0.78, s[0] + 0.42, 0.75, s[2] - 0.32, 1);
+      for (const dx of [-0.38, 0.34]) box(b, steel, s[0] + dx, 0, s[2] - 0.72, s[0] + dx + 0.04, 0.7, s[2] - 0.68);
+      box(b, oak, s[0] - 0.24, 0.42, s[2] - 0.2, s[0] + 0.24, 0.46, s[2] + 0.22);
+      box(b, oak, s[0] - 0.24, 0.46, s[2] + 0.18, s[0] + 0.24, 0.92, s[2] + 0.22);
+    }
+    // a wall clock and a pennant over the door side
+    const clock = new THREE.Mesh(new THREE.CircleGeometry(0.22, 32), lam("rClock", () => ({ map: ctex("rClockT", 256, 256, (g) => {
+      g.fillStyle = "#fbf8f0"; g.beginPath(); g.arc(128, 128, 120, 0, 7); g.fill(); g.lineWidth = 14; g.strokeStyle = "#2a2a2a"; g.stroke();
+      g.lineWidth = 10; g.beginPath(); g.moveTo(128, 128); g.lineTo(128, 50); g.moveTo(128, 128); g.lineTo(180, 150); g.stroke();
+    }) })));
+    clock.position.set(X(3.2), 2.65, Z0 + 0.03); G.add(clock);
+    b.build(G); sh.build(G, false);
+  }
+
