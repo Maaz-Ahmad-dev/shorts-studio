@@ -1,0 +1,185 @@
+// From 2026-12-10 The Spotlight Effect (world.ts). Needs from story.ts: rp, bp, ROOM, BOARD, DOOR, STAGE, STAGE_Y, SEATS, SPOTS, HERO_SPOT, BEDR, MATTRESS, BLANKET, spotOn; update() toggles cones/desks/panes.
+  // ======================= THE SEMINAR ROOM, CORNELL 2000 =======================
+  private desks = new THREE.Group(); private cones = new THREE.Group(); private panes: THREE.MeshBasicMaterial[] = [];
+  private buildRoom() {
+    const G = this.sets.room, b = new Batch(), sh = new Batch(), db = new Batch();
+    const { X0, X1, Z0, Z1, H } = ROOM, o = rp(0, 0);
+    const X = (x: number) => o[0] + x;
+    const wallM = lam("sWall", () => ({ map: ctex("sWallT", 512, 512, (g, r) => {
+      g.fillStyle = "#e6e2d6"; g.fillRect(0, 0, 512, 512);
+      for (let k = 0; k < 160; k++) { g.fillStyle = `rgba(120,120,140,${0.03 * r()})`; g.fillRect(r() * 512, r() * 512, 30 + 60 * r(), 6 + 10 * r()); }
+      g.fillStyle = "#c2523e"; g.fillRect(0, 384, 512, 128); g.fillStyle = "#8a3426"; g.fillRect(0, 376, 512, 10);
+    }) }));
+    const floorM = lam("sFloor", () => ({ map: ctex("sCarpet", 512, 512, (g, r) => {
+      g.fillStyle = "#4f6a8c"; g.fillRect(0, 0, 512, 512);
+      for (let k = 0; k < 4000; k++) { g.fillStyle = `rgba(${r() < 0.5 ? "30,40,70" : "140,160,200"},${0.12 * r()})`; g.fillRect(r() * 512, r() * 512, 2, 2); }
+      g.strokeStyle = "rgba(30,40,70,0.25)"; g.lineWidth = 6; for (let x = 0; x < 512; x += 128) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 512); g.stroke(); }
+    }) }));
+    const ceilM = lam("sCeil", () => ({ color: "#f4f1ea" }));
+    const oak = lam("sOak", () => ({ map: beamHD(), color: "#b8834e" }));
+    const steel = lam("sSteel", () => ({ color: "#5d666e" }));
+    const deskTop = lam("sDeskTop", () => ({ color: "#d9c39a" }));
+    const chairM = lam("sChair", () => ({ color: "#3f6fb5" }));
+    box(sh, floorM, X(X0), -0.1, Z0, X(X1), 0, Z1, 1);
+    box(sh, ceilM, X(X0), H, Z0, X(X1), H + 0.1, Z1);
+    const wall = (x0: number, z0: number, x1: number, z1: number) => {
+      const w = Math.hypot(x1 - x0, z1 - z0), g = new THREE.PlaneGeometry(w, H);
+      const uv = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * w / 2.5);
+      const m = new THREE.Mesh(g, wallM); m.position.set((x0 + x1) / 2, H / 2, (z0 + z1) / 2); m.lookAt((x0 + x1) / 2 + (z1 - z0), H / 2, (z0 + z1) / 2 - (x1 - x0));
+      m.receiveShadow = true; G.add(m);
+    };
+    wall(X(X1), Z0, X(X0), Z0); wall(X(X0), Z1, X(X1), Z1); wall(X(X0), Z0, X(X0), Z1); wall(X(X1), Z1, X(X1), Z0);
+    // the whiteboard: aluminium frame, marker doodles (a bell curve, arrows, little stick heads)
+    box(b, steel, X(BOARD.x - BOARD.w / 2 - 0.06), BOARD.y - BOARD.h / 2 - 0.06, Z0, X(BOARD.x + BOARD.w / 2 + 0.06), BOARD.y + BOARD.h / 2 + 0.06, Z0 + 0.04);
+    const wb = new THREE.Mesh(new THREE.PlaneGeometry(BOARD.w, BOARD.h), lam("sBoard", () => ({ map: ctex("sBoardT", 1024, 362, (g) => {
+      g.fillStyle = "#fbfbf7"; g.fillRect(0, 0, 1024, 362);
+      g.lineCap = "round"; g.lineJoin = "round";
+      g.strokeStyle = "#2f5fb5"; g.lineWidth = 7; g.beginPath(); g.moveTo(80, 300); g.lineTo(460, 300); g.moveTo(80, 300); g.lineTo(80, 60); g.stroke();
+      g.strokeStyle = "#c0353a"; g.beginPath(); for (let x = 0; x <= 360; x += 6) g.lineTo(90 + x, 300 - 220 * Math.exp(-(((x - 180) / 70) ** 2))); g.stroke();
+      g.strokeStyle = "#2a2a2a"; g.lineWidth = 6;
+      for (let k = 0; k < 5; k++) { const x = 600 + k * 70; g.beginPath(); g.arc(x, 150, 22, 0, 7); g.moveTo(x, 172); g.lineTo(x, 230); g.stroke(); }
+      g.strokeStyle = "#2f8a4a"; g.beginPath(); g.moveTo(560, 290); g.lineTo(940, 290); g.moveTo(900, 270); g.lineTo(940, 290); g.lineTo(900, 310); g.stroke();
+      g.strokeStyle = "#c0353a"; g.beginPath(); g.ellipse(670, 150, 50, 60, 0, 0, 7); g.stroke();
+    }) })));
+    wb.position.set(X(BOARD.x), BOARD.y, Z0 + 0.045); wb.receiveShadow = true; G.add(wb);
+    box(b, steel, X(BOARD.x - BOARD.w / 2), BOARD.y - BOARD.h / 2 - 0.08, Z0, X(BOARD.x + BOARD.w / 2), BOARD.y - BOARD.h / 2 - 0.05, Z0 + 0.1);
+    // the door (front wall, right): frame, panel, a little window, a handle
+    const dM = lam("sDoor", () => ({ map: beamHD(), color: "#9a6a3e" }));
+    box(b, lam("sFrame", () => ({ color: "#f4f1ea" })), X(DOOR.x - DOOR.w / 2 - 0.08), 0, Z0, X(DOOR.x + DOOR.w / 2 + 0.08), DOOR.h + 0.08, Z0 + 0.05);
+    box(b, dM, X(DOOR.x - DOOR.w / 2), 0, Z0 + 0.02, X(DOOR.x + DOOR.w / 2), DOOR.h, Z0 + 0.08);
+    box(b, lam("sDoorWin", () => ({ color: "#bcd4ec" })), X(DOOR.x - 0.16), 1.35, Z0 + 0.081, X(DOOR.x + 0.16), 1.8, Z0 + 0.09);
+    box(b, steel, X(DOOR.x + DOOR.w / 2 - 0.16), 1.0, Z0 + 0.08, X(DOOR.x + DOOR.w / 2 - 0.06), 1.05, Z0 + 0.14);
+    // windows on the left wall (bright sky by day, dark at night)
+    for (const z of [-1.8, 1.4, 4.2]) {
+      const pm = new THREE.MeshBasicMaterial({ map: ctex("sWin", 256, 256, (g) => {
+        const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "#8fbff0"); gr.addColorStop(1, "#dcecf8"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+        g.fillStyle = "#4f8a4a"; g.beginPath(); g.ellipse(60, 250, 90, 60, 0, 0, 7); g.ellipse(210, 256, 80, 70, 0, 0, 7); g.fill();
+        g.fillStyle = "#f4f1ea"; g.fillRect(122, 0, 12, 256); g.fillRect(0, 122, 256, 12);
+      }), color: new THREE.Color(1.15, 1.15, 1.15), fog: false });
+      this.panes.push(pm);
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.5), pm);
+      pane.position.set(X(X0) + 0.02, 1.75, z); pane.rotation.y = Math.PI / 2; G.add(pane);
+      box(b, lam("sFrame", () => ({ color: "#f4f1ea" })), X(X0), 0.95, z - 0.85, X(X0) + 0.12, 1.0, z + 0.85);
+    }
+    // posters on the right wall, ceiling light panels, a wall clock
+    const postC = ["#3f6fb5", "#e0a23c", "#2f8a6a"];
+    [-2.4, 0.4, 3.0].forEach((z, k) => {
+      const pm = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 1.0), lam("sPoster" + k, () => ({ map: ctex("sPosterT" + k, 192, 256, (g) => {
+        g.fillStyle = postC[k]; g.fillRect(0, 0, 192, 256); g.fillStyle = "#fbf8f0"; g.fillRect(16, 16, 160, 120);
+        g.fillStyle = ["#c0353a", "#3f6fb5", "#e0a23c"][k]; g.beginPath(); g.arc(96, 76, 40, 0, 7); g.fill();
+        g.fillStyle = "rgba(255,255,255,0.8)"; for (let i = 0; i < 4; i++) g.fillRect(24, 160 + i * 20, 144 - i * 22, 8);
+      }) })));
+      pm.position.set(X(X1) - 0.02, 1.7, z); pm.rotation.y = -Math.PI / 2; G.add(pm);
+    });
+    for (const z of [-2, 1, 4]) for (const x of [-2.5, 2.5]) box(b, lam("sPanel", () => ({ color: "#ffffff", emissive: new THREE.Color(0.35, 0.35, 0.33) })), X(x - 0.6), H - 0.02, z - 0.3, X(x + 0.6), H, z + 0.3);
+    const clock = new THREE.Mesh(new THREE.CircleGeometry(0.22, 32), lam("sClock", () => ({ map: ctex("sClockT", 256, 256, (g) => {
+      g.fillStyle = "#fbf8f0"; g.beginPath(); g.arc(128, 128, 120, 0, 7); g.fill(); g.lineWidth = 14; g.strokeStyle = "#2a2a2a"; g.stroke();
+      g.lineWidth = 10; g.beginPath(); g.moveTo(128, 128); g.lineTo(128, 50); g.moveTo(128, 128); g.lineTo(180, 150); g.stroke();
+    }) })));
+    clock.position.set(X(2.0), 2.7, Z0 + 0.03); G.add(clock);
+    // desks + chairs at every seat (hidden for the spotlight finale)
+    for (const s of SEATS) {
+      const dz = s[2] - 0.45;
+      box(db, deskTop, s[0] - 0.42, 0.72, dz - 0.25, s[0] + 0.42, 0.76, dz + 0.2, 1);
+      for (const [lx, lz] of [[-0.38, -0.22], [0.34, -0.22], [-0.38, 0.14], [0.34, 0.14]]) box(db, steel, s[0] + lx, 0, dz + lz, s[0] + lx + 0.04, 0.72, dz + lz + 0.04);
+      box(db, chairM, s[0] - 0.22, 0.42, s[2] - 0.2, s[0] + 0.22, 0.46, s[2] + 0.2, 1);
+      box(db, chairM, s[0] - 0.22, 0.46, s[2] + 0.17, s[0] + 0.22, 0.95, s[2] + 0.21);
+      for (const [lx, lz] of [[-0.2, -0.18], [0.16, -0.18], [-0.2, 0.15], [0.16, 0.15]]) box(db, steel, s[0] + lx, 0, s[2] + lz, s[0] + lx + 0.03, 0.42, s[2] + lz + 0.03);
+    }
+    // the stage at the back (+z): wooden deck and a deep blue velvet curtain with gold trim
+    const S0 = STAGE;
+    box(b, oak, S0[0] - 2.6, 0, S0[2] - 1.0, S0[0] + 2.6, STAGE_Y, Z1, 1);
+    const curtain = new THREE.Mesh(new THREE.PlaneGeometry(5.2, H), lam("sCurtain", () => ({ map: ctex("sCurtainT", 512, 256, (g) => {
+      for (let x = 0; x < 512; x++) { const k = 0.7 + 0.3 * Math.sin(x * 0.09); g.fillStyle = `rgb(${Math.round(58 * k)},${Math.round(52 * k)},${Math.round(140 * k)})`; g.fillRect(x, 0, 1, 256); }
+      g.fillStyle = "#e8c45a"; g.fillRect(0, 0, 512, 16); g.fillRect(0, 240, 512, 16);
+    }) })));
+    curtain.position.set(S0[0], H / 2, Z1 - 0.03); curtain.rotation.y = Math.PI; curtain.receiveShadow = true; G.add(curtain);
+    // spotlight cones + pools of light (finale only): additive, unlit, no ink
+    const coneTex = ctex("sCone", 64, 256, (g) => {
+      const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "rgba(255,240,200,0.9)"); gr.addColorStop(0.5, "rgba(255,230,180,0.45)"); gr.addColorStop(1, "rgba(255,220,160,0.25)");
+      g.fillStyle = gr; g.fillRect(0, 0, 64, 256);
+    });
+    const poolTex = ctex("sPool", 256, 256, (g) => {
+      const gr = g.createRadialGradient(128, 128, 10, 128, 128, 128); gr.addColorStop(0, "rgba(255,236,190,1)"); gr.addColorStop(0.7, "rgba(255,226,170,0.75)"); gr.addColorStop(1, "rgba(255,220,160,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    });
+    const coneM = new THREE.MeshBasicMaterial({ map: coneTex, color: new THREE.Color(0.2, 0.18, 0.13), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.FrontSide, fog: false });
+    const poolM = new THREE.MeshBasicMaterial({ map: poolTex, color: new THREE.Color(0.9, 0.82, 0.62), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+    for (const p of [...SPOTS, HERO_SPOT]) {
+      const y0 = p === HERO_SPOT ? STAGE_Y : 0, h = H - y0;
+      const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.66, h, 40, 1, true), coneM);
+      cone.position.set(p[0], y0 + h / 2, p[2]); cone.layers.set(NOINK); cone.renderOrder = 4; this.cones.add(cone);
+      const pool = new THREE.Mesh(new THREE.CircleGeometry(0.85, 40), poolM);
+      pool.rotation.x = -Math.PI / 2; pool.position.set(p[0], y0 + 0.012, p[2]); pool.layers.set(NOINK); pool.renderOrder = 0.6; this.cones.add(pool);
+      box(b, lam("sLamp", () => ({ color: "#2a2a30" })), p[0] - 0.12, H - 0.25, p[2] - 0.12, p[0] + 0.12, H, p[2] + 0.12);
+    }
+    G.add(this.cones, this.desks);
+    b.build(G); sh.build(G, false); db.build(this.desks);
+  }
+
+  // ======================= THE BEDROOM AT 3 AM =======================
+  private buildBed() {
+    const G = this.sets.bed, b = new Batch(), sh = new Batch();
+    const { X0, X1, Z0, Z1, H } = BEDR, o = bp(0, 0);
+    const X = (x: number) => o[0] + x;
+    const wallM = lam("bWall", () => ({ map: ctex("bWallT", 512, 512, (g, r) => {
+      g.fillStyle = "#5f8f9a"; g.fillRect(0, 0, 512, 512);
+      for (let x = 0; x < 512; x += 64) { g.fillStyle = "rgba(255,255,255,0.08)"; g.fillRect(x, 0, 22, 512); }
+      for (let k = 0; k < 90; k++) { g.fillStyle = `rgba(30,50,60,${0.05 * r()})`; g.fillRect(r() * 512, r() * 512, 40, 8); }
+    }) }));
+    box(sh, lam("bFloor", () => ({ map: beamHD(), color: "#b07a4a" })), X(X0), -0.1, Z0, X(X1), 0, Z1, 1);
+    box(sh, lam("bCeil", () => ({ color: "#e8e4da" })), X(X0), H, Z0, X(X1), H + 0.1, Z1);
+    const wall = (x0: number, z0: number, x1: number, z1: number) => {
+      const w = Math.hypot(x1 - x0, z1 - z0), g = new THREE.PlaneGeometry(w, H);
+      const uv = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * w / 2.5);
+      const m = new THREE.Mesh(g, wallM); m.position.set((x0 + x1) / 2, H / 2, (z0 + z1) / 2); m.lookAt((x0 + x1) / 2 + (z1 - z0), H / 2, (z0 + z1) / 2 - (x1 - x0));
+      m.receiveShadow = true; G.add(m);
+    };
+    wall(X(X1), Z0, X(X0), Z0); wall(X(X0), Z1, X(X1), Z1); wall(X(X0), Z0, X(X0), Z1); wall(X(X1), Z1, X(X1), Z0);
+    // the bed: frame, headboard, mattress, pillow, a patchwork quilt over the hero
+    const wood = lam("bWood", () => ({ map: beamHD(), color: "#8a5a34" }));
+    box(b, wood, X(-1.2), 0, Z0 + 0.02, X(1.1), 0.4, -0.72, 1);
+    box(b, wood, X(-1.25), 0, Z0 + 0.02, X(-1.15), 1.15, -0.72);
+    box(b, wood, X(1.05), 0, Z0 + 0.02, X(1.12), 0.7, -0.72);
+    box(b, lam("bMat", () => ({ color: "#f2efe6" })), X(-1.15), 0.4, Z0 + 0.05, X(1.05), MATTRESS, -0.76);
+    const pil = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), lam("bPillow", () => ({ color: "#dfe8f4" })));
+    pil.scale.set(0.3, 0.12, 0.42); pil.position.set(X(-0.86), MATTRESS + 0.1, -1.27); pil.castShadow = true; pil.receiveShadow = true; G.add(pil);
+    const quilt = lam("bQuilt", () => ({ map: ctex("bQuiltT", 512, 512, (g) => {
+      const cols = ["#e8a03c", "#5d9a5a", "#c0506a", "#3f6fb5", "#f2c23c", "#8a6a9a"];
+      for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.fillStyle = cols[(x + y * 2) % 6]; g.fillRect(x * 64, y * 64, 64, 64); }
+      g.strokeStyle = "rgba(255,255,255,0.55)"; g.setLineDash([10, 10]); g.lineWidth = 4;
+      for (let x = 0; x <= 512; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 512); g.stroke(); g.beginPath(); g.moveTo(0, x); g.lineTo(512, x); g.stroke(); }
+    }) }));
+    box(b, quilt, X(BLANKET.x0), MATTRESS - 0.02, BLANKET.z0, X(BLANKET.x1), BLANKET.top, BLANKET.z1, 1);
+    box(b, quilt, X(BLANKET.x0), 0.3, BLANKET.z1, X(BLANKET.x1), BLANKET.top, BLANKET.z1 + 0.04, 1); // the quilt hanging over the side
+    // nightstand + glowing alarm clock (3:07)
+    box(b, wood, X(-1.85), 0, -1.7, X(-1.3), 0.58, -1.15, 1);
+    box(b, lam("bClockBody", () => ({ color: "#2a2a30" })), X(-1.72), 0.58, -1.5, X(-1.42), 0.72, -1.4);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.1), new THREE.MeshBasicMaterial({ map: ctex("bClockF", 256, 100, (g) => {
+      g.fillStyle = "#120808"; g.fillRect(0, 0, 256, 100); g.fillStyle = "#ff3a2a"; g.font = "bold 78px 'Courier New', monospace"; g.textAlign = "center"; g.fillText("3:07", 128, 80);
+    }), color: new THREE.Color(1.6, 1.3, 1.3), fog: false }));
+    face.position.set(X(-1.57), 0.65, -1.395); G.add(face);
+    // the window above the bed: night sky, a moon, stars, curtains
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.9), new THREE.MeshBasicMaterial({ map: ctex("bWinT", 256, 210, (g, r) => {
+      const gr = g.createLinearGradient(0, 0, 0, 210); gr.addColorStop(0, "#0e1636"); gr.addColorStop(1, "#2a3a70"); g.fillStyle = gr; g.fillRect(0, 0, 256, 210);
+      g.fillStyle = "#ffffff"; for (let k = 0; k < 40; k++) g.fillRect(r() * 256, r() * 160, 2, 2);
+      g.fillStyle = "#fff4cc"; g.beginPath(); g.arc(180, 60, 26, 0, 7); g.fill(); g.fillStyle = "#0e1636"; g.beginPath(); g.arc(194, 52, 24, 0, 7); g.fill();
+      g.fillStyle = "#1a2244"; g.fillRect(0, 170, 256, 40); for (let x = 0; x < 256; x += 30) g.fillRect(x, 150 + (x % 3) * 8, 22, 40);
+      g.fillStyle = "#ffd27a"; for (let x = 6; x < 256; x += 30) g.fillRect(x, 175, 5, 6);
+      g.fillStyle = "#e8e4da"; g.fillRect(124, 0, 8, 210); g.fillRect(0, 100, 256, 8);
+    }), color: new THREE.Color(1.1, 1.1, 1.1), fog: false }));
+    win.position.set(X(0.2), 1.75, Z0 + 0.02); G.add(win);
+    box(b, lam("bFrame", () => ({ color: "#e8e4da" })), X(-0.4), 1.24, Z0, X(0.8), 1.3, Z0 + 0.1);
+    for (const s of [-1, 1]) box(b, lam("bCurtain", () => ({ color: "#c0506a" })), X(0.2 + s * 0.62 - 0.12), 1.15, Z0 + 0.03, X(0.2 + s * 0.62 + 0.12), 2.4, Z0 + 0.09);
+    // a poster and a desk with a chair on the right
+    const post = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.85), lam("bPoster", () => ({ map: ctex("bPosterT", 192, 272, (g) => {
+      g.fillStyle = "#2a2440"; g.fillRect(0, 0, 192, 272); g.fillStyle = "#f2c23c"; g.beginPath(); g.arc(96, 110, 60, 0, 7); g.fill();
+      g.fillStyle = "#e8508a"; g.beginPath(); g.moveTo(30, 260); g.lineTo(96, 150); g.lineTo(162, 260); g.fill();
+    }) })));
+    post.position.set(X(X1) - 0.02, 1.6, -0.6); post.rotation.y = -Math.PI / 2; G.add(post);
+    box(b, wood, X(1.2), 0.72, 0.2, X(1.85), 0.76, 1.3, 1);
+    for (const [lx, lz] of [[1.22, 0.22], [1.8, 0.22], [1.22, 1.24], [1.8, 1.24]]) box(b, wood, X(lx), 0, lz, X(lx + 0.04), 0.72, lz + 0.04);
+    box(b, lam("bRug", () => ({ color: "#d8a050" })), X(-0.9), 0.0, -0.6, X(0.9), 0.015, 0.7);
+    b.build(G); sh.build(G, false);
+  }
+
